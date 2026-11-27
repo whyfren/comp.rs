@@ -13,6 +13,7 @@ use oxipng::{optimize,
 };
 use std::io::Cursor;
 use std::path::PathBuf;
+use walkdir::{WalkDir, DirEntry};
 
 
 fn main() -> Result<(), oxipng::PngError> {
@@ -29,14 +30,14 @@ fn main() -> Result<(), oxipng::PngError> {
 
 
 
-    let input = InFile::Path(PathBuf::from("src/ex.png"));
-    let output = OutFile::from_path(PathBuf::from("output.png"));
-    // Level 4 is a good balance of spe ed and compression
-    let options = Options::from_preset(2);
+    
+    // let _ = png_lossless(img_path);
+    let files = scan();
 
-    let (before, after) = optimize(&input, &output, &options)?;
-    println!("Compressed {before} -> {after} bytes");
-    png_lossless(img_path);
+    for file in files {
+        println!("{}", file.display());
+    }
+
     Ok(())
 }
 
@@ -48,7 +49,37 @@ fn main() -> Result<(), oxipng::PngError> {
 
 fn png_lossless(img: &str) -> Result<(), oxipng::PngError>{
 
-    
+    let input = InFile::Path(PathBuf::from(img));
+    let output = OutFile::from_path(PathBuf::from("output.png"));
+    // Level 4 is a good balance of spe ed and compression
+    let options = Options::from_preset(2);
+
+    let (before, after) = optimize(&input, &output, &options)?;
+    println!("Compressed {before} -> {after} bytes");
 
     Ok(())
+}
+
+fn scan() -> Vec<PathBuf> {
+    let mut files:Vec<PathBuf> = Vec::new();
+
+    let walker = WalkDir::new(".").into_iter();
+    for entry in walker.filter_entry(|e| !is_hidden(e)) {
+        let entry = entry.unwrap();
+        if entry.path().extension().is_some_and(|ext| ext.eq_ignore_ascii_case("png")) {
+            files.push(entry.into_path());
+        }
+    }
+
+    files
+}
+
+fn is_hidden(entry: &DirEntry) -> bool {
+    let mut is_hidden = entry.depth() > 0 && entry.file_name() 
+         .to_str()
+         .map(|s| s.starts_with("."))
+         .unwrap_or(false);
+
+
+    is_hidden
 }

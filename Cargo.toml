@@ -6,3 +6,4 @@ edition = "2024"
 [dependencies]
 image = "0.25.10"
 oxipng = "10.2.1"
+walkdir = "2.5.1"
