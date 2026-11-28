@@ -51,18 +51,18 @@ fn main() -> Result<(), oxipng::PngError> {
 
     println!("compressing...");
 
-    let compressed_file = comp_bulk(selected)?;
+    for file in selected {
+        let compressed = comp(file)?;
+        print!("{}  ", compressed.path.display());
+        print!("{} bytes    ", compressed.size);
+        let size_mb: f64 = compressed.size as f64 / 1_048_576.0;
+        println!("{:.2} MB", size_mb);
+    }
+
 
     println!("done compressing!");
 
     println!("===================================================");
-
-    for file in &compressed_file {
-        print!("{}  ", file.path.display());
-        print!("{} bytes    ", file.size);
-        let size_mb: f64 = file.size as f64 / 1_048_576.0;
-        println!("{:.2} MB", size_mb);
-    }
 
     Ok(())
 }
