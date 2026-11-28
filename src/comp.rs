@@ -22,8 +22,29 @@ pub struct CompressedFile {
 }
 
 
+#[derive(Debug)]
+pub enum CompError {
+    Png(oxipng::PngError),
+    Image(image::ImageError),
+    Io(std::io::Error),
+    UnsupportedFormat,
+}
 
-pub fn comp_bulk(files: Vec<SelectedFile>) -> Result<(Vec<CompressedFile>), oxipng::PngError>{
+impl From<oxipng::PngError> for CompError {
+    fn from(err: oxipng::PngError) -> Self {
+        CompError::Png(err)
+    }
+}
+
+impl From<image::ImageError> for CompError {
+    fn from(err: image::ImageError) -> Self {
+        CompError::Image(err)
+    }
+}
+
+
+
+pub fn comp_bulk(files: Vec<SelectedFile>) -> Result<(Vec<CompressedFile>), CompError>{
     let mut compressed_files:  Vec<CompressedFile> = Vec::new();
     for file in files {
         let mut compressed: CompressedFile;
@@ -40,7 +61,7 @@ pub fn comp_bulk(files: Vec<SelectedFile>) -> Result<(Vec<CompressedFile>), oxip
     Ok((compressed_files))
 }
 
-pub fn comp(file: SelectedFile) -> Result<(CompressedFile), oxipng::PngError>{
+pub fn comp(file: SelectedFile) -> Result<(CompressedFile), CompError>{
     
     let compressed: CompressedFile;
     if file.file_type == TypeFile::Png {
@@ -51,14 +72,14 @@ pub fn comp(file: SelectedFile) -> Result<(CompressedFile), oxipng::PngError>{
         }
             
     } else {
-        return Err(oxipng::PngError::C2PAMetadataPreventsChanges);
+        return Err(CompError::UnsupportedFormat);
     }
         
     
     Ok((compressed))
 }
 
-fn png_lossless(file: SelectedFile) -> Result<CompressedFile, oxipng::PngError>{
+fn png_lossless(file: SelectedFile) -> Result<CompressedFile, CompError>{
 
     
 
@@ -73,7 +94,7 @@ fn png_lossless(file: SelectedFile) -> Result<CompressedFile, oxipng::PngError>{
     Ok(compressed)
 }
 
-fn png_lossy(file: SelectedFile) -> Result<CompressedFile, oxipng::PngError>{
+fn png_lossy(file: SelectedFile) -> Result<CompressedFile, CompError>{
     
     let input = InFile::Path(file.path);
     let output = OutFile::from_path(PathBuf::from(&file.out_path));

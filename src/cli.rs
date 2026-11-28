@@ -27,11 +27,10 @@ use comp_rs::select::{
 };
 
 use comp_rs::comp::{
-    comp_bulk,
-    comp
+    CompError, comp, comp_bulk
 };
 
-pub fn cli_run() -> Result<(), oxipng::PngError> {
+pub fn cli_run() -> Result<(), CompError> {
     println!("scanning...");
 
     let files = scan(".".into());
