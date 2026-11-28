@@ -12,6 +12,7 @@ use oxipng::{optimize,
     OutFile
 };
 use std::io::Cursor;
+use std::env::args;
 use std::path::PathBuf;
 use walkdir::{WalkDir, DirEntry};
 
@@ -30,39 +31,23 @@ use comp_rs::comp::{
     comp
 };
 
+use gui::gui_run;
+use cli::cli_run;
+
+pub mod cli;
+pub mod gui;
+
 
 fn main() -> Result<(), oxipng::PngError> {
-    println!("scanning...");
+    let args: Vec<String> = args().collect();
 
-    let files = scan(".".into());
-    let selected = selected_file(files, OutPath::Beside, 2);
-
-    println!("done scanning!");
-    println!("===================================================");
-
-    for file in &selected {
-        print!("{}  ", file.path.display());
-        print!("{} bytes    ", file.size);
-        let size_mb: f64 = file.size as f64 / 1_048_576.0;
-        println!("{:.2} MB", size_mb);
+    if args.len() == 1 {
+        gui_run();
+    } else {
+        if args[1] == "scan" {
+            let _ = cli_run();
+        }
     }
-
-    println!("");
-
-    println!("compressing...");
-
-    for file in selected {
-        let compressed = comp(file)?;
-        print!("{}  ", compressed.path.display());
-        print!("{} bytes    ", compressed.size);
-        let size_mb: f64 = compressed.size as f64 / 1_048_576.0;
-        println!("{:.2} MB", size_mb);
-    }
-
-
-    println!("done compressing!");
-
-    println!("===================================================");
 
     Ok(())
 }
