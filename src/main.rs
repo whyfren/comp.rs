@@ -15,27 +15,53 @@ use std::io::Cursor;
 use std::path::PathBuf;
 use walkdir::{WalkDir, DirEntry};
 
+use comp_rs::scan::{
+    scan,
+    ScannedFile
+};
+
+use comp_rs::select::{
+    selected_file,
+    OutPath,
+};
+
+use comp_rs::comp::{
+    comp_bulk,
+    comp
+};
+
 
 fn main() -> Result<(), oxipng::PngError> {
-    println!("code is running, ig..."); 
-    let img_path = "src/ex.png";
-    // let mut bytes: Vec<u8> = Vec::new();
+    println!("scanning...");
 
-    // let img = ImageReader::open("src/ex.png")?.decode()?;
-    // let img3 = ImageReader::open("src/ex.png")?.decode()?;
-    // // let img2 = ImageReader::new(Cursor::new(bytes)).with_guessed_format()?.decode()?;
+    let files = scan(".".into());
+    let selected = selected_file(files, OutPath::Beside, 2);
 
-    // img.save("example_result.png")?;
-    // img3.write_to(&mut Cursor::new(&mut bytes), image::ImageFormat::Png)?;
+    println!("done scanning!");
+    println!("===================================================");
 
+    for file in &selected {
+        print!("{}  ", file.path.display());
+        print!("{} bytes    ", file.size);
+        let size_mb: f64 = file.size as f64 / 1_048_576.0;
+        println!("{:.2} MB", size_mb);
+    }
 
+    println!("");
 
-    
-    // let _ = png_lossless(img_path);
-    let files = scan();
+    println!("compressing...");
 
-    for file in files {
-        println!("{}", file.display());
+    let compressed_file = comp_bulk(selected)?;
+
+    println!("done compressing!");
+
+    println!("===================================================");
+
+    for file in &compressed_file {
+        print!("{}  ", file.path.display());
+        print!("{} bytes    ", file.size);
+        let size_mb: f64 = file.size as f64 / 1_048_576.0;
+        println!("{:.2} MB", size_mb);
     }
 
     Ok(())
@@ -47,39 +73,4 @@ fn main() -> Result<(), oxipng::PngError> {
 //     Ok(())
 // }
 
-fn png_lossless(img: &str) -> Result<(), oxipng::PngError>{
 
-    let input = InFile::Path(PathBuf::from(img));
-    let output = OutFile::from_path(PathBuf::from("output.png"));
-    // Level 4 is a good balance of spe ed and compression
-    let options = Options::from_preset(2);
-
-    let (before, after) = optimize(&input, &output, &options)?;
-    println!("Compressed {before} -> {after} bytes");
-
-    Ok(())
-}
-
-fn scan() -> Vec<PathBuf> {
-    let mut files:Vec<PathBuf> = Vec::new();
-
-    let walker = WalkDir::new(".").into_iter();
-    for entry in walker.filter_entry(|e| !is_hidden(e)) {
-        let entry = entry.unwrap();
-        if entry.path().extension().is_some_and(|ext| ext.eq_ignore_ascii_case("png")) {
-            files.push(entry.into_path());
-        }
-    }
-
-    files
-}
-
-fn is_hidden(entry: &DirEntry) -> bool {
-    let mut is_hidden = entry.depth() > 0 && entry.file_name() 
-         .to_str()
-         .map(|s| s.starts_with("."))
-         .unwrap_or(false);
-
-
-    is_hidden
-}
