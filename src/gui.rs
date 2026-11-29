@@ -1,7 +1,14 @@
 use comp_rs::select::SelectedFile;
+use eframe::egui::util::undoer;
+use eframe::wgpu::naga::Statement::Break;
 use eframe::{Frame, egui};
 use comp_rs::{self, ScannedFile, scan};
 use comp_rs::comp::{CompError, CompressedFile, comp};
+
+use std::sync::mpsc::{self, Receiver};
+use std::thread;
+
+use crate::gui::State::Compressed;
 
 #[derive(Default)]
 pub enum State {
@@ -20,7 +27,11 @@ pub struct CompApp {
     folder_path: String,
     scanned_file: Vec<(ScannedFile, bool)>,
     selected_file: Vec<SelectedFile>,
-    compressed_file: Vec<CompressedFile>
+    compressed_file: Vec<CompressedFile>,
+    total_file: usize,
+    total_before: u64,
+    total_after: u64,
+    rx: Option<Receiver<Result<CompressedFile, CompError>>>,
 }
 
 impl eframe::App for CompApp {
@@ -43,6 +54,7 @@ impl eframe::App for CompApp {
                 }
                 State::Select => {
                     ui.heading("comp-rs Image Compressor");
+                    self.selected_file = Vec::new();
 
                     for (file, is_checked) in &mut self.scanned_file {
                         let size_mb: f64 = file.size as f64 / 1_048_576.0;
@@ -84,44 +96,84 @@ impl eframe::App for CompApp {
                     }
 
                     if ui.button("Compress").clicked() {
+                        self.total_before = 0;
                         for file in &self.selected_file {
-                            // if *is_checked {
-                            //     let selected: SelectedFile = SelectedFile{
-                            //         path: file.path.clone(),
-                            //         file_type: file.file_type,
-                            //         size: file.size,
-                            //         comprs: 100,
-                            //         out_path: file.path.clone(),
-                            //     };
-
-                            //     self.selected_file.push(selected);
-                            // }
-
-
-
-                            
+                            self.total_before += file.size
                         }
+
+                        self.total_file = self.selected_file.len().clone();
+
+                        let (tx, rx) = mpsc::channel();
+                        let files_to_comp = std::mem::take(&mut self.selected_file);
+                        self.compressed_file.clear();
+
+                        thread::spawn(move || {
+                            for file in files_to_comp {
+                                let result = comp(&file);
+
+                                if tx.send(result).is_err() {
+                                    Break;
+                                }
+                            }
+                        });
+
+                        self.rx = Some(rx);
                         self.state = State::Compressing;
                     }
                     
-                    if ui.button("Back to Preview").clicked() {
-                        self.state = State::Preview;
+                    if ui.button("Back to Select").clicked() {
+                        self.state = State::Select;
                     }
 
                 }
                 State::Compressing => {
                     ui.heading("comp-rs Image Compressor");
-                    ui.label("comp-rs is compressing..."); 
-                    for file in &self.selected_file {
-                        let compressed = comp(file);
-                        ui.label(format!("Done Compressing {},  out file {}", file.path.display(), file.out_path.display())); 
-                    }
+                    ui.label("comprs is compressing...");
+                    ui.label(format!("{}/{} files done", self.compressed_file.len(), self.total_file)); 
+                    ui.spinner();
 
+                    
+                    
+                    if let Some(rx) = &self.rx {
+                        match rx.try_recv() {
+                            Ok(Ok(compressed)) => {
+                                self.compressed_file.push(compressed);
+                            }
+                            Ok(Err(err)) => {
+                                println!("Error Compressing: {:?}", err);
+                            }
+                            Err(mpsc::TryRecvError::Empty) => {
+
+                            }
+                            Err(mpsc::TryRecvError::Disconnected) => {
+                                self.rx = None;
+                                self.state = State::Compressed;
+                            }
+                        }
+                    }
+                    
+                    ui.ctx().request_repaint();
                 }
                 State::Compressed => {
+                    self.total_after = 0;
+                    for file in &self.compressed_file {
+                        self.total_after += file.size
+                    }
+                    let size_after = self.total_after as f64 / 1_048_576.0;
+                    let size_before = self.total_before as f64 / 1_048_576.0;
+                    let save = size_before - size_after;
+
                     ui.heading("comp-rs Image Compressor");
-                    // gua gatau syntax text biasa jir, males nyari di library
-                    // Halaman 4: Laporan hasil kompresi (sebelum vs sesudah, total hemat berapa MB)
+                    ui.label(format!("before: {:.2}MB", size_before));
+                    ui.label(format!("after: {:.2}MB", size_after));
+                    ui.label(format!("save {:.2}MB memory", save));
+
+                    for file in &self.compressed_file {
+                        ui.label(format!("compressed to {}", file.path.display()));
+                    }
+
+
+
                 }
             }
             
@@ -137,6 +189,10 @@ impl Default for CompApp {
             scanned_file: Vec::new(),
             selected_file: Vec::new(),
             compressed_file: Vec::new(),
+            total_file: 0,
+            total_after: 0,
+            total_before: 0,
+            rx: None,
         }
     }
 }

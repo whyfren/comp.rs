@@ -4,6 +4,7 @@ use oxipng::{optimize,
     OutFile
 };
 use std::{fs::FileType, io::Cursor};
+
 use std::path::PathBuf;
 use walkdir::{WalkDir, DirEntry};
 
