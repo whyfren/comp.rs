@@ -3,18 +3,23 @@ use oxipng::{optimize,
     Options, 
     OutFile
 };
-use std::{fs::FileType, io::Cursor};
+// use std::{fs::FileType, io::Cursor};
 
 use std::path::PathBuf;
-use walkdir::{WalkDir, DirEntry};
+// use walkdir::{WalkDir, DirEntry};
 
-use image::codecs::jpeg::JpegEncoder;
+// use image::codecs::jpeg::JpegEncoder;
 
 
 
-use crate::{scan::{
-    ScannedFile, TypeFile, scan
-}, select::SelectedFile};
+use crate::{
+    scan::{
+        // ScannedFile, 
+        TypeFile, 
+        // scan
+    }, 
+    select::SelectedFile
+};
 
 pub struct CompressedFile {
     pub path: PathBuf,
@@ -51,10 +56,10 @@ impl From<std::io::Error> for CompError {
 
 
 
-pub fn comp_bulk(files: &Vec<SelectedFile>) -> Result<(Vec<CompressedFile>), CompError>{
+pub fn comp_bulk(files: &Vec<SelectedFile>) -> Result<Vec<CompressedFile>, CompError>{
     let mut compressed_files:  Vec<CompressedFile> = Vec::new();
     for file in files {
-        let mut compressed: CompressedFile;
+        let compressed: CompressedFile;
         if file.file_type == TypeFile::Png {
             if file.comprs < 100 {
                 compressed = png_lossless(file)?;
@@ -65,10 +70,10 @@ pub fn comp_bulk(files: &Vec<SelectedFile>) -> Result<(Vec<CompressedFile>), Com
         }
         
     }
-    Ok((compressed_files))
+    Ok(compressed_files)
 }
 
-pub fn comp(file: &SelectedFile) -> Result<(CompressedFile), CompError>{
+pub fn comp(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     
     let compressed: CompressedFile;
     if file.file_type == TypeFile::Png {
@@ -83,7 +88,7 @@ pub fn comp(file: &SelectedFile) -> Result<(CompressedFile), CompError>{
     }
         
     
-    Ok((compressed))
+    Ok(compressed)
 }
 
 fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError>{

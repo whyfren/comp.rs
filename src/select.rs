@@ -1,4 +1,4 @@
-use std::{iter::Scan, path::{self, PathBuf}};
+use std::path::PathBuf;
 
 use crate::{scan::{
     ScannedFile,

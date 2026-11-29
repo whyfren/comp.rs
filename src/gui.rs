@@ -1,13 +1,13 @@
 use comp_rs::select::{OutPath, SelectedFile, selected_file};
-use eframe::egui::util::undoer;
-use eframe::{Frame, egui};
+// use eframe::egui::util::undoer;
+use eframe::{egui};
 use comp_rs::{self, ScannedFile, scan};
 use comp_rs::comp::{CompError, CompressedFile, comp};
 
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
-use crate::gui::State::Compressed;
+// use crate::gui::State::Compressed;
 
 
 #[derive(Default)]

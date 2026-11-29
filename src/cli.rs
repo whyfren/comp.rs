@@ -1,24 +1,24 @@
-use image::{
+// use image::{
     // open,
-    ImageReader,
+    // ImageReader,
     // ImageResult,
     // DynamicImage,
     // ImageDecoder,
 
-};
-use oxipng::{optimize, 
-    InFile, 
-    Options, 
-    OutFile
-};
-use std::io::Cursor;
+// };
+// use oxipng::{optimize, 
+//     InFile, 
+//     Options, 
+//     OutFile
+// };
+// use std::io::Cursor;
 
-use std::path::PathBuf;
-use walkdir::{WalkDir, DirEntry};
+// use std::path::PathBuf;
+// use walkdir::{WalkDir, DirEntry};
 
 use comp_rs::scan::{
     scan,
-    ScannedFile
+    // ScannedFile
 };
 
 use comp_rs::select::{
@@ -27,7 +27,7 @@ use comp_rs::select::{
 };
 
 use comp_rs::comp::{
-    CompError, comp, comp_bulk
+    CompError, comp
 };
 
 pub fn cli_run() -> Result<(), CompError> {
