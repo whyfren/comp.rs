@@ -1,4 +1,4 @@
-use comp_rs::select::{OutPath, SelectedFile};
+use comp_rs::select::{OutPath, SelectedFile, selected_file};
 use eframe::egui::util::undoer;
 use eframe::{Frame, egui};
 use comp_rs::{self, ScannedFile, scan};
@@ -8,6 +8,7 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
 use crate::gui::State::Compressed;
+
 
 #[derive(Default)]
 pub enum State {
@@ -75,13 +76,7 @@ impl eframe::App for CompApp {
                     if ui.button("Preview").clicked() {
                         for (file, is_checked) in &self.scanned_file {
                             if *is_checked {
-                                let selected: SelectedFile = SelectedFile{
-                                    path: file.path.clone(),
-                                    file_type: file.file_type,
-                                    size: file.size,
-                                    comprs: 100,
-                                    out_path: file.path.clone(),
-                                };
+                                let selected: SelectedFile = selected_file(&file, self.out_mode, self.comprs);
 
                                 self.selected_file.push(selected);
                             }

@@ -1,7 +1,13 @@
 [package]
 name = "comp-rs"
-version = "0.1.0"
+version = "0.1.0-beta.1"
 edition = "2024"
+description = "Fast image directory scanner and compressor with CLI and GUI"
+license = "MIT"
+repository = "https://github.com/whyfren/comp.rs"
+readme = "README.md"
+keywords = ["image", "compression", "png", "cli", "gui"]
+caategories = ["command-line-utilities", "multimedia::images"]
 
 [dependencies]
 eframe = "0.37.0"

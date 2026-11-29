@@ -22,7 +22,7 @@ use comp_rs::scan::{
 };
 
 use comp_rs::select::{
-    selected_file,
+    selected_file_bulk,
     OutPath,
 };
 
@@ -34,7 +34,7 @@ pub fn cli_run() -> Result<(), CompError> {
     println!("scanning...");
 
     let files = scan(".".into());
-    let selected = selected_file(files, OutPath::Beside, 2);
+    let selected = selected_file_bulk(files, OutPath::Beside, 2);
 
     println!("done scanning!");
     println!("===================================================");
