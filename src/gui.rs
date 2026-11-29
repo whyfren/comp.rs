@@ -37,9 +37,6 @@ pub struct CompApp {
 }
 
 impl eframe::App for CompApp {
-    
-
-
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ui, |ui| {
             match self.state {

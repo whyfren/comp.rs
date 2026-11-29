@@ -11,7 +11,6 @@ dosen't have yet, im lazy
 cargo install comp-rs
 ```
 
-
 ## How To Use
 ### GUI
 ```bash
