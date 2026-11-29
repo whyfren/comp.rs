@@ -96,7 +96,9 @@ fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     let options = Options::from_preset(2);
 
     let (before, after) = optimize(&input, &output, &options)?;
-
+    if let Some(parent) = file.out_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
     let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after as u64), file_type: (TypeFile::Png) };
     Ok(compressed)
 }

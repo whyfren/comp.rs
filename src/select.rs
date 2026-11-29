@@ -13,6 +13,7 @@ pub struct SelectedFile {
     pub out_path: PathBuf,
 }
 
+#[derive(PartialEq, Clone, Copy)]
 pub enum OutPath {
     Folder,
     Replace,

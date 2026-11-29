@@ -1,4 +1,4 @@
-use comp_rs::select::SelectedFile;
+use comp_rs::select::{OutPath, SelectedFile};
 use eframe::egui::util::undoer;
 use eframe::{Frame, egui};
 use comp_rs::{self, ScannedFile, scan};
@@ -30,6 +30,8 @@ pub struct CompApp {
     total_file: usize,
     total_before: u64,
     total_after: u64,
+    out_mode: OutPath,
+    comprs: u8,
     rx: Option<Receiver<Result<CompressedFile, CompError>>>,
 }
 
@@ -60,6 +62,14 @@ impl eframe::App for CompApp {
 
                         ui.checkbox(is_checked, label);
                     }
+                    // heheheheheehehea;    ahsdofhadfhapdf 
+                    ui.label("Output mode :");
+                    ui.horizontal(|ui|{
+                        ui.selectable_value(&mut self.out_mode, OutPath::Beside, "Beside");
+                        ui.selectable_value(&mut self.out_mode, OutPath::Folder, "Folder");
+                        ui.selectable_value(&mut self.out_mode, OutPath::Replace, "Replace");
+                    });
+                    ui.add(egui::Slider::new(&mut self.comprs, 0..=6).text("oxipng compress scale"));
 
 
                     if ui.button("Preview").clicked() {
@@ -189,6 +199,8 @@ impl Default for CompApp {
             total_file: 0,
             total_after: 0,
             total_before: 0,
+            out_mode: OutPath::Folder,
+            comprs: 4,
             rx: None,
         }
     }
