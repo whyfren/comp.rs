@@ -11,7 +11,7 @@ pub struct ScannedFile {
     pub size: u64,
     pub file_type: TypeFile,
 }
-#[derive(PartialEq)]
+#[derive(PartialEq, Clone, Copy)]
 pub enum TypeFile {
     Png,
     Jpeg,

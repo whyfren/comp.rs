@@ -42,6 +42,12 @@ impl From<image::ImageError> for CompError {
     }
 }
 
+impl From<std::io::Error> for CompError {
+    fn from(err: std::io::Error) -> Self {
+        CompError::Io(err)
+    }
+}
+
 
 
 pub fn comp_bulk(files: Vec<SelectedFile>) -> Result<(Vec<CompressedFile>), CompError>{
