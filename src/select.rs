@@ -20,12 +20,12 @@ pub enum OutPath {
     Beside,
 }
 
-pub fn selected_file_bulk(files: Vec<ScannedFile>, OutPath: OutPath, comprs: u8) -> Vec<SelectedFile> {
+pub fn selected_file_bulk(files: Vec<ScannedFile>, out_path: OutPath, comprs: u8) -> Vec<SelectedFile> {
     let mut selected_files: Vec<SelectedFile> = Vec::new();
 
     for file in files {
         let mut out: PathBuf;
-        match OutPath {
+        match out_path {
             OutPath::Folder => {
                 out = PathBuf::from("Compressed");
                 out.push(&file.path);
@@ -54,9 +54,9 @@ pub fn selected_file_bulk(files: Vec<ScannedFile>, OutPath: OutPath, comprs: u8)
     selected_files
 }
 
-pub fn selected_file(file: &ScannedFile, OutPath: OutPath, comprs: u8) -> SelectedFile {
+pub fn selected_file(file: &ScannedFile, out_path: OutPath, comprs: u8) -> SelectedFile {
         let mut out: PathBuf;
-        match OutPath {
+        match out_path {
             OutPath::Folder => {
                 out = PathBuf::from("Compressed");
                 out.push(&file.path);

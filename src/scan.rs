@@ -1,4 +1,4 @@
-use std::{iter::Scan, path::{self, PathBuf}};
+use std::path::PathBuf;
 use walkdir::{
     WalkDir,
     DirEntry,
@@ -33,7 +33,7 @@ pub fn scan(path: PathBuf) -> Vec<ScannedFile> {
                 Ok(meta) => {
                     meta.len()
                 }
-                Err(e) => 0,
+                Err(_e) => 0,
             };  
             let path: PathBuf = entry.into_path();
             
@@ -50,7 +50,7 @@ pub fn scan(path: PathBuf) -> Vec<ScannedFile> {
 }
 
 pub fn is_hidden(entry: &DirEntry) -> bool {
-    let mut is_hidden = entry.depth() > 0 && entry.file_name() 
+    let is_hidden = entry.depth() > 0 && entry.file_name() 
          .to_str()
          .map(|s| s.starts_with("."))
          .unwrap_or(false);

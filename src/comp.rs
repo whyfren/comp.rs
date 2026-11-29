@@ -102,7 +102,7 @@ fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     }
     let options = Options::from_preset(file.comprs);
 
-    let (before, after) = optimize(&input, &output, &options)?;
+    let (_before, after) = optimize(&input, &output, &options)?;
     
     let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after as u64), file_type: (TypeFile::Png) };
     Ok(compressed)
@@ -115,7 +115,7 @@ fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     // Level 4 is a good balance of spe ed and compression
     let options = Options::from_preset(2);
 
-    let (before, after) = optimize(&input, &output, &options)?;
+    let (_before, after) = optimize(&input, &output, &options)?;
     
     let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after as u64), file_type: (TypeFile::Png) };
     Ok(compressed)
