@@ -1,6 +1,5 @@
 use comp_rs::select::SelectedFile;
 use eframe::egui::util::undoer;
-use eframe::wgpu::naga::Statement::Break;
 use eframe::{Frame, egui};
 use comp_rs::{self, ScannedFile, scan};
 use comp_rs::comp::{CompError, CompressedFile, comp};
@@ -112,7 +111,7 @@ impl eframe::App for CompApp {
                                 let result = comp(&file);
 
                                 if tx.send(result).is_err() {
-                                    Break;
+                                    break;
                                 }
                             }
                         });
