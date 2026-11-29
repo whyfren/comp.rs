@@ -53,7 +53,6 @@ impl eframe::App for CompApp {
                 }
                 State::Select => {
                     ui.heading("comp-rs Image Compressor");
-                    self.selected_file = Vec::new();
 
                     for (file, is_checked) in &mut self.scanned_file {
                         let size_mb: f64 = file.size as f64 / 1_048_576.0;
@@ -121,6 +120,7 @@ impl eframe::App for CompApp {
                     }
                     
                     if ui.button("Back to Select").clicked() {
+                        self.selected_file.clear();
                         self.state = State::Select;
                     }
 
@@ -135,7 +135,8 @@ impl eframe::App for CompApp {
                     
                     if let Some(rx) = &self.rx {
                         match rx.try_recv() {
-                            Ok(Ok(compressed)) => {
+                            Ok(Ok(compressed)) => { 
+                                self.total_after += compressed.size.clone();
                                 self.compressed_file.push(compressed);
                             }
                             Ok(Err(err)) => {
@@ -154,10 +155,7 @@ impl eframe::App for CompApp {
                     ui.ctx().request_repaint();
                 }
                 State::Compressed => {
-                    self.total_after = 0;
-                    for file in &self.compressed_file {
-                        self.total_after += file.size
-                    }
+                    // self.total_after = 0;
                     let size_after = self.total_after as f64 / 1_048_576.0;
                     let size_before = self.total_before as f64 / 1_048_576.0;
                     let save = size_before - size_after;
