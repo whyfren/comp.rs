@@ -41,7 +41,7 @@ impl eframe::App for CompApp {
 
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        egui::CentralPanel::default().show_inside(ui, |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             match self.state {
                 State::MainMenu => {
                     ui.heading("comp-rs Image Compressor");
