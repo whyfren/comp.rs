@@ -7,7 +7,7 @@ license = "MIT"
 repository = "https://github.com/whyfren/comp.rs"
 readme = "README.md"
 keywords = ["image", "compression", "png", "cli", "gui"]
-caategories = ["command-line-utilities", "multimedia::images"]
+categories = ["command-line-utilities", "multimedia::images"]
 
 [dependencies]
 eframe = "0.37.0"

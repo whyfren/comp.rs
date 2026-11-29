@@ -100,6 +100,7 @@ impl eframe::App for CompApp {
 
                     if ui.button("Compress").clicked() {
                         self.total_before = 0;
+                        self.total_after = 0;
                         for file in &self.selected_file {
                             self.total_before += file.size
                         }
