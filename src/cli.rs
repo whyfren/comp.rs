@@ -51,7 +51,7 @@ pub fn cli_run() -> Result<(), CompError> {
     println!("compressing...");
 
     for file in selected {
-        let compressed = comp(file)?;
+        let compressed = comp(&file)?;
         print!("{}  ", compressed.path.display());
         print!("{} bytes    ", compressed.size);
         let size_mb: f64 = compressed.size as f64 / 1_048_576.0;

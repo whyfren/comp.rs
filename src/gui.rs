@@ -1,7 +1,7 @@
 use comp_rs::select::SelectedFile;
 use eframe::{Frame, egui};
 use comp_rs::{self, ScannedFile, scan};
-use comp_rs::comp::{CompError, comp};
+use comp_rs::comp::{CompError, CompressedFile, comp};
 
 #[derive(Default)]
 pub enum State {
@@ -9,6 +9,7 @@ pub enum State {
     MainMenu, 
     Select,
     Preview,
+    Compressing,
     Compressed,
 }
 
@@ -19,6 +20,7 @@ pub struct CompApp {
     folder_path: String,
     scanned_file: Vec<(ScannedFile, bool)>,
     selected_file: Vec<SelectedFile>,
+    compressed_file: Vec<CompressedFile>
 }
 
 impl eframe::App for CompApp {
@@ -50,7 +52,7 @@ impl eframe::App for CompApp {
                     }
 
 
-                    if ui.button("Compress").clicked() {
+                    if ui.button("Preview").clicked() {
                         for (file, is_checked) in &self.scanned_file {
                             if *is_checked {
                                 let selected: SelectedFile = SelectedFile{
@@ -65,20 +67,60 @@ impl eframe::App for CompApp {
                             }
                             
                         }
+                        self.state = State::Preview;
                     }
                     
-                    self.state = State::Preview;
+                    if ui.button("Back to Menu").clicked() {
+                        self.state = State::MainMenu;
+                    }
+                    
                 }
                 State::Preview => {
                     ui.heading("comp-rs Image Compressor");
+                    ui.label("we're gonna compress this list of file:");
                     for file in &self.selected_file {
                         let label = format!("{}", file.path.display()) ;
-                        ui.heading(format!("{}", label));
+                        ui.label(format!("{}", label));
                     }
+
+                    if ui.button("Compress").clicked() {
+                        for file in &self.selected_file {
+                            // if *is_checked {
+                            //     let selected: SelectedFile = SelectedFile{
+                            //         path: file.path.clone(),
+                            //         file_type: file.file_type,
+                            //         size: file.size,
+                            //         comprs: 100,
+                            //         out_path: file.path.clone(),
+                            //     };
+
+                            //     self.selected_file.push(selected);
+                            // }
+
+
+
+                            
+                        }
+                        self.state = State::Compressing;
+                    }
+                    
+                    if ui.button("Back to Preview").clicked() {
+                        self.state = State::Preview;
+                    }
+
+                }
+                State::Compressing => {
+                    ui.heading("comp-rs Image Compressor");
+                    ui.label("comp-rs is compressing..."); 
+                    for file in &self.selected_file {
+                        let compressed = comp(file);
+                        ui.label(format!("Done Compressing {},  out file {}", file.path.display(), file.out_path.display())); 
+                    }
+
                 }
                 State::Compressed => {
                     ui.heading("comp-rs Image Compressor");
-                    ui.heading("comp-rs is compressing..."); // gua gatau syntax text biasa jir, males nyari di library
+                    // gua gatau syntax text biasa jir, males nyari di library
                     // Halaman 4: Laporan hasil kompresi (sebelum vs sesudah, total hemat berapa MB)
                 }
             }
@@ -94,6 +136,7 @@ impl Default for CompApp {
             folder_path: ".".to_string(),
             scanned_file: Vec::new(),
             selected_file: Vec::new(),
+            compressed_file: Vec::new(),
         }
     }
 }

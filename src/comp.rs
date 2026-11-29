@@ -50,7 +50,7 @@ impl From<std::io::Error> for CompError {
 
 
 
-pub fn comp_bulk(files: Vec<SelectedFile>) -> Result<(Vec<CompressedFile>), CompError>{
+pub fn comp_bulk(files: &Vec<SelectedFile>) -> Result<(Vec<CompressedFile>), CompError>{
     let mut compressed_files:  Vec<CompressedFile> = Vec::new();
     for file in files {
         let mut compressed: CompressedFile;
@@ -67,7 +67,7 @@ pub fn comp_bulk(files: Vec<SelectedFile>) -> Result<(Vec<CompressedFile>), Comp
     Ok((compressed_files))
 }
 
-pub fn comp(file: SelectedFile) -> Result<(CompressedFile), CompError>{
+pub fn comp(file: &SelectedFile) -> Result<(CompressedFile), CompError>{
     
     let compressed: CompressedFile;
     if file.file_type == TypeFile::Png {
@@ -85,30 +85,30 @@ pub fn comp(file: SelectedFile) -> Result<(CompressedFile), CompError>{
     Ok((compressed))
 }
 
-fn png_lossless(file: SelectedFile) -> Result<CompressedFile, CompError>{
+fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError>{
 
     
 
-    let input = InFile::Path(file.path);
-    let output = OutFile::from_path(PathBuf::from(&file.out_path));
+    let input = InFile::Path(file.path.clone());
+    let output = OutFile::from_path(PathBuf::from(file.out_path.clone()));
     // Level 4 is a good balance of spe ed and compression
     let options = Options::from_preset(2);
 
     let (before, after) = optimize(&input, &output, &options)?;
 
-    let compressed: CompressedFile = CompressedFile { path: (file.out_path), size: (after as u64), file_type: (TypeFile::Png) };
+    let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after as u64), file_type: (TypeFile::Png) };
     Ok(compressed)
 }
 
-fn png_lossy(file: SelectedFile) -> Result<CompressedFile, CompError>{
+fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     
-    let input = InFile::Path(file.path);
-    let output = OutFile::from_path(PathBuf::from(&file.out_path));
+    let input = InFile::Path(file.path.clone());
+    let output = OutFile::from_path(PathBuf::from(&file.out_path.clone()));
     // Level 4 is a good balance of spe ed and compression
     let options = Options::from_preset(2);
 
     let (before, after) = optimize(&input, &output, &options)?;
     
-    let compressed: CompressedFile = CompressedFile { path: (file.out_path), size: (after as u64), file_type: (TypeFile::Png) };
+    let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after as u64), file_type: (TypeFile::Png) };
     Ok(compressed)
 }
