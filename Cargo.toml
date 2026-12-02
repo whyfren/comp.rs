@@ -9,6 +9,12 @@ readme = "README.md"
 keywords = ["image", "compression", "png", "cli", "gui"]
 categories = ["command-line-utilities", "multimedia::images"]
 
+[package.metadata.packager]
+product-name = "comp-rs"
+identifier = "com.whyfren.comp-rs"
+authors = ["WhyFren"]
+before-packaging-command = "cargo build --release"
+
 [dependencies]
 eframe = "0.37.0"
 image = "0.25.10"

@@ -8,7 +8,8 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
 // use crate::gui::State::Compressed;
-
+mod header;
+mod sidebar;
 
 #[derive(Default)]
 pub enum State {
@@ -41,7 +42,9 @@ impl eframe::App for CompApp {
         egui::CentralPanel::default().show(ui, |ui| {
             match self.state {
                 State::MainMenu => {
-                    ui.heading("comp-rs Image Compressor");
+                    self.render_header(ui);
+                    self.render_side_bar(ui);
+
                     ui.text_edit_singleline(&mut self.folder_path);
                     if ui.button("Scan Folder").clicked() {
                         self.scanned_file = scan(self.folder_path.clone().into())
@@ -52,7 +55,8 @@ impl eframe::App for CompApp {
                     }
                 }
                 State::Select => {
-                    ui.heading("comp-rs Image Compressor");
+                    self.render_header(ui);
+                    self.render_side_bar(ui);
 
                     for (file, is_checked) in &mut self.scanned_file {
                         let size_mb: f64 = file.size as f64 / 1_048_576.0;
@@ -88,7 +92,9 @@ impl eframe::App for CompApp {
                     
                 }
                 State::Preview => {
-                    ui.heading("comp-rs Image Compressor");
+                    self.render_header(ui);
+                    self.render_side_bar(ui);
+
                     ui.label("we're gonna compress this list of file:");
                     for file in &self.selected_file {
                         let label = format!("{}", file.path.display()) ;
@@ -129,7 +135,9 @@ impl eframe::App for CompApp {
 
                 }
                 State::Compressing => {
-                    ui.heading("comp-rs Image Compressor");
+                    self.render_header(ui);
+                    self.render_side_bar(ui);
+
                     ui.label("comprs is compressing...");
                     ui.label(format!("{}/{} files done", self.compressed_file.len(), self.total_file)); 
                     ui.spinner();
@@ -163,7 +171,9 @@ impl eframe::App for CompApp {
                     let size_before = self.total_before as f64 / 1_048_576.0;
                     let save = size_before - size_after;
 
-                    ui.heading("comp-rs Image Compressor");
+                    self.render_header(ui);
+                    self.render_side_bar(ui);
+                    
                     ui.label(format!("before: {:.2}MB", size_before));
                     ui.label(format!("after: {:.2}MB", size_after));
                     ui.label(format!("save {:.2}MB memory", save));
