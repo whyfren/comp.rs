@@ -42,11 +42,10 @@ pub struct CompApp {
 impl eframe::App for CompApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ui, |ui| {
+            self.render_header(ui);
+            self.render_side_bar(ui);
             match self.state {
                 State::MainMenu => {
-                    self.render_header(ui);
-                    self.render_side_bar(ui);
-
                     let button_size = egui::vec2(180.0, 100.0);
 
                     ui.horizontal(|ui|{
@@ -84,9 +83,6 @@ impl eframe::App for CompApp {
                     });
                 }
                 State::Select => {
-                    self.render_header(ui);
-                    self.render_side_bar(ui);
-
                     for (file, is_checked) in &mut self.scanned_file {
                         let size_mb: f64 = file.size as f64 / 1_048_576.0;
                         let label: String = format!("Path = {} size = {:.2}MB", file.path.display(), size_mb);
@@ -121,9 +117,6 @@ impl eframe::App for CompApp {
                     
                 }
                 State::Preview => {
-                    self.render_header(ui);
-                    self.render_side_bar(ui);
-
                     ui.label("we're gonna compress this list of file:");
                     for file in &self.selected_file {
                         let label = format!("{}", file.path.display()) ;
@@ -164,9 +157,6 @@ impl eframe::App for CompApp {
 
                 }
                 State::Compressing => {
-                    self.render_header(ui);
-                    self.render_side_bar(ui);
-
                     ui.label("comprs is compressing...");
                     ui.label(format!("{}/{} files done", self.compressed_file.len(), self.total_file)); 
                     ui.spinner();
@@ -199,10 +189,7 @@ impl eframe::App for CompApp {
                     let size_after = self.total_after as f64 / 1_048_576.0;
                     let size_before = self.total_before as f64 / 1_048_576.0;
                     let save = size_before - size_after;
-
-                    self.render_header(ui);
-                    self.render_side_bar(ui);
-
+                    
                     ui.label(format!("before: {:.2}MB", size_before));
                     ui.label(format!("after: {:.2}MB", size_after));
                     ui.label(format!("save {:.2}MB memory", save));
