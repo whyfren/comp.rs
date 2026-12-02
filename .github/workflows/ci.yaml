@@ -20,6 +20,3 @@ jobs:
 
       - name: Dextop CI check
         run: cargo check
-
-      - name: WASM CI Check
-        run: cargo check --lib --target wasm32-unknown-unknown

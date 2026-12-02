@@ -3,6 +3,7 @@ use comp_rs::select::{OutPath, SelectedFile, selected_file};
 use eframe::{egui};
 use comp_rs::{self, ScannedFile, scan};
 use comp_rs::comp::{CompError, CompressedFile, comp};
+use rfd;
 
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
@@ -46,6 +47,14 @@ impl eframe::App for CompApp {
                     self.render_side_bar(ui);
 
                     ui.text_edit_singleline(&mut self.folder_path);
+
+                    if ui.button("search folder / file").clicked() {
+                        if let Some(path) = rfd::FileDialog::new().pick_folder() {
+                            self.folder_path = path.display().to_string();
+                            
+                        };
+                    };
+
                     if ui.button("Scan Folder").clicked() {
                         self.scanned_file = scan(self.folder_path.clone().into())
                             .into_iter()
@@ -173,7 +182,7 @@ impl eframe::App for CompApp {
 
                     self.render_header(ui);
                     self.render_side_bar(ui);
-                    
+
                     ui.label(format!("before: {:.2}MB", size_before));
                     ui.label(format!("after: {:.2}MB", size_after));
                     ui.label(format!("save {:.2}MB memory", save));

@@ -14,17 +14,17 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            binary: target/release/rustyman.exe
+            binary: target/release/comp-rs.exe
             assets_name: rustyman-windows-x86_64.exe
 
           - os: ubuntu-latest
-            binary: target/release/rustyman
+            binary: target/release/comp-rs
             assets_name: rustyman-linux-x86_64
 
           - os: macos-latest
-            binary: target/release/rustyman
+            binary: target/release/comp-rs
             assets_name: rustyman-macos-arm64
-
+            
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout source code
@@ -34,7 +34,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build release binary
-        run: cargo build --release --bin rustyman
+        run: cargo build --release --bin comp-rs
 
       - name: Prepare release assets 
         shell: bash
