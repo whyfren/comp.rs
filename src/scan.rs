@@ -19,6 +19,25 @@ pub enum TypeFile {
     Webp,
 }
 
+pub fn scan_single(path: PathBuf) -> ScannedFile {
+    
+    let mut file: ScannedFile = ScannedFile { path: path.clone(), size: (0), file_type: (TypeFile::Png) };
+        if path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("png")) {
+            file.size = match path.metadata() {
+                Ok(meta) => {
+                    meta.len()
+                }
+                Err(_e) => 0,
+            };
+            file.path = path;
+            
+            file.file_type = Png;
+        } else {
+
+        }
+    file
+}
+
 pub fn scan(path: PathBuf) -> Vec<ScannedFile> {
     
     let mut files: Vec<ScannedFile> = Vec::new();

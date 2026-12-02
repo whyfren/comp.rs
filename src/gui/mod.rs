@@ -8,6 +8,7 @@ use rfd;
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
+
 // use crate::gui::State::Compressed;
 mod header;
 mod sidebar;
@@ -46,22 +47,41 @@ impl eframe::App for CompApp {
                     self.render_header(ui);
                     self.render_side_bar(ui);
 
-                    ui.text_edit_singleline(&mut self.folder_path);
+                    let button_size = egui::vec2(180.0, 100.0);
 
-                    if ui.button("search folder / file").clicked() {
-                        if let Some(path) = rfd::FileDialog::new().pick_folder() {
-                            self.folder_path = path.display().to_string();
-                            
+                    ui.horizontal(|ui|{
+                        
+                        if ui.add_sized(button_size, egui::Button::new("Scan Folder")).clicked() {
+                            if let Some(path) = rfd::FileDialog::new().pick_folder() {
+                                self.folder_path = path.display().to_string();
+                                self.scanned_file = scan(self.folder_path.clone().into())
+                                    .into_iter()
+                                    .map(|file|(file, true))
+                                    .collect();
+                                self.state = State::Select;
+                            }
                         };
-                    };
 
-                    if ui.button("Scan Folder").clicked() {
-                        self.scanned_file = scan(self.folder_path.clone().into())
-                            .into_iter()
-                            .map(|file|(file, true))
-                            .collect();
-                        self.state = State::Select;
-                    }
+                        ui.add_space(80.0);
+                        
+                        if ui.add_sized(button_size, egui::Button::new("Add Files")).clicked() {
+                            if let Some(paths) = rfd::FileDialog::new() 
+                                .add_filter("images", &["png"])
+                                .pick_files()
+                            {
+                                self.scanned_file.clear();
+                                for path in paths {
+                                    let scanned_file = scan::scan_single(path);
+                                    self.scanned_file.push((scanned_file, true));
+                                }
+                                self.folder_path = ".".into();
+                                self.state = State::Select;
+                            }
+
+                        };
+
+
+                    });
                 }
                 State::Select => {
                     self.render_header(ui);
