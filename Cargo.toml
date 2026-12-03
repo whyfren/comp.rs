@@ -10,10 +10,14 @@ keywords = ["image", "compression", "png", "cli", "gui"]
 categories = ["command-line-utilities", "multimedia::images"]
 
 [package.metadata.packager]
+out-dir = "dist"
 product-name = "comp-rs"
 identifier = "com.whyfren.comp-rs"
 authors = ["WhyFren"]
 before-packaging-command = "cargo build --release"
+
+[package.metadata.packager.nsis]
+installer-hooks = "installer/hooks.nsh"
 
 [dependencies]
 eframe = "0.37.0"
