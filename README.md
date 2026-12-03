@@ -6,7 +6,11 @@ dosen't have yet, im lazy
 
 ## Installation
 
-### Cargo
+### Installation file
+
+[Here](https://github.com/whyfren/comp.rs/releases)
+
+### Via Cargo
 ```bash
 cargo install comp-rs
 ```
@@ -16,6 +20,8 @@ cargo install comp-rs
 ```bash
 comp-rs
 ```
+or click our dekstop icon
+
 ### CLI
 ```bash
 comp-rs scan
