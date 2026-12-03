@@ -17,8 +17,11 @@ authors = ["WhyFren"]
 before-packaging-command = "cargo build --release"
 
 [package.metadata.packager.nsis]
-installer-hooks = "installer/hooks.nsh"
-
+preinstall-section = '''
+Section -AddToPath
+  nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -Command "$p = [Environment]::GetEnvironmentVariable(\"Path\", \"User\"); if ($p -notlike \"*$INSTDIR*\") { [Environment]::SetEnvironmentVariable(\"Path\", \"$p;$INSTDIR\", \"User\") }"'
+SectionEnd
+'''
 [dependencies]
 eframe = "0.37.0"
 image = "0.25.10"
