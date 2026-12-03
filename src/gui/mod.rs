@@ -44,6 +44,9 @@ impl eframe::App for CompApp {
         egui::CentralPanel::default().show(ui, |ui| {
             self.render_header(ui);
             self.render_side_bar(ui);
+            let card_width = 200.0;
+            let columns = (ui.available_width() / (card_width + 12.0)).floor().max(1.0) as usize;
+
             match self.state {
                 State::MainMenu => {
                     let button_size = egui::vec2(180.0, 100.0);
@@ -83,12 +86,40 @@ impl eframe::App for CompApp {
                     });
                 }
                 State::Select => {
-                    for (file, is_checked) in &mut self.scanned_file {
-                        let size_mb: f64 = file.size as f64 / 1_048_576.0;
-                        let label: String = format!("Path = {} size = {:.2}MB", file.path.display(), size_mb);
+                    
 
-                        ui.checkbox(is_checked, label);
-                    }
+
+
+                    egui::ScrollArea::vertical()
+                        .max_height(ui.available_height() - 120.0)
+                        .show(ui, |ui|{
+            
+                            for row in self.scanned_file.chunks_mut(columns) {
+                                ui.horizontal(|ui|{
+                                    for (file, is_checked) in row {
+                                        egui::Frame::group(ui.style())
+                                            .corner_radius(8.0)
+                                            .show(ui, |ui|{
+                                                ui.vertical(|ui|{
+                                                    ui.set_width(card_width);
+                                                let file_name = file.path
+                                                    .file_name()
+                                                    .and_then(|n| n.to_str())
+                                                    .unwrap_or("unknwon");
+                                                let size_mb: f64 = file.size as f64 / 1_048_576.0;
+
+                                                ui.strong(format!("{}", file_name));
+                                                ui.label(format!("{:.2}MB", size_mb));
+                                                ui.checkbox(is_checked, "Select");
+                                                });
+                                            });
+                                    }
+                                });
+                                ui.add_space(6.0);
+                            }
+                        });
+                    
+
                     // heheheheheehehea;    ahsdofhadfhapdf 
                     ui.label("Output mode :");
                     ui.horizontal(|ui|{
@@ -118,10 +149,44 @@ impl eframe::App for CompApp {
                 }
                 State::Preview => {
                     ui.label("we're gonna compress this list of file:");
-                    for file in &self.selected_file {
-                        let label = format!("{}", file.path.display()) ;
-                        ui.label(format!("{}", label));
-                    }
+                    egui::scroll_area::ScrollArea::vertical()
+                        .max_height(ui.available_height() - 80.0)
+                        .show(ui, |ui| {
+
+
+                            egui::ScrollArea::vertical()
+                        .max_height(ui.available_height() - 120.0)
+                        .show(ui, |ui|{
+            
+                            for row in self.selected_file.chunks_mut(columns) {
+                                ui.horizontal(|ui|{
+                                    for file in row {
+                                        egui::Frame::group(ui.style())
+                                            .corner_radius(8.0)
+                                            .show(ui, |ui|{
+                                                ui.vertical(|ui|{
+                                                    ui.set_width(card_width);
+                                                let file_name = file.path
+                                                    .file_name()
+                                                    .and_then(|n| n.to_str())
+                                                    .unwrap_or("unknwon");
+                                                let size_mb: f64 = file.size as f64 / 1_048_576.0;
+
+                                                ui.strong(format!("{}", file_name));
+                                                ui.label(format!("{:.2}MB", size_mb));
+                            
+                                                });
+                                            });
+                                    }
+                                });
+                                ui.add_space(6.0);
+                            }
+                        });
+
+                            
+                        });
+
+                    
 
                     if ui.button("Compress").clicked() {
                         self.total_before = 0;
@@ -189,7 +254,7 @@ impl eframe::App for CompApp {
                     let size_after = self.total_after as f64 / 1_048_576.0;
                     let size_before = self.total_before as f64 / 1_048_576.0;
                     let save = size_before - size_after;
-                    
+
                     ui.label(format!("before: {:.2}MB", size_before));
                     ui.label(format!("after: {:.2}MB", size_after));
                     ui.label(format!("save {:.2}MB memory", save));
