@@ -13,10 +13,5 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Install Rust & WASM Target
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-
-      - name: Dextop CI check
+      - name: Dekstop CI check
         run: cargo check
