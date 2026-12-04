@@ -1,26 +1,23 @@
-use eframe::egui::{self, DroppedFile};
+use eframe::egui::{self};
 use crate::gui::{CompApp, State};
 
-use comp_rs::{self, comp::comp, scan}; 
+use comp_rs::{self, scan}; 
 
 impl CompApp {
     pub fn render_drop_file(&mut self, ui: &mut egui::Ui) {
         let button_size = egui::vec2(120.0, 30.0);
-        let available_size = egui::vec2(ui.available_width(), ui.available_height());
         let dropped_files =  ui.ctx().input(|i| i.raw.dropped_files.clone());
-
 
         if !dropped_files.is_empty() {
             for dropped in dropped_files {
-                if let path = dropped.path() {
-                    if path.is_dir() {
-                        for file in scan(path.to_path_buf()) {
-                            self.scanned_file.push((file, true));
-                        } 
-                    } else if comp_rs::scan::detect_file_type(path).is_some() {
-                        let file = comp_rs::scan::scan_single(path.to_path_buf());
+                let path = dropped.path();
+                if path.is_dir() {
+                    for file in scan(path.to_path_buf()) {
                         self.scanned_file.push((file, true));
-                    }
+                    } 
+                } else if comp_rs::scan::detect_file_type(path).is_some() {
+                    let file = comp_rs::scan::scan_single(path.to_path_buf());
+                    self.scanned_file.push((file, true));
                 }
             }
             if !self.scanned_file.is_empty() {
