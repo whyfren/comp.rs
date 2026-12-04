@@ -28,9 +28,9 @@ pub fn scan_single(path: PathBuf) -> ScannedFile {
                 }
                 Err(_e) => 0,
             }; 
-            if let Some(file_type) = detect_file_type(&path) {
-                file.file_type = file_type;
-            }
+
+            file.file_type = file_type;
+            
             file.path = path;
         }
     file
@@ -45,7 +45,7 @@ pub fn scan(path: PathBuf) -> Vec<ScannedFile> {
     
     for entry in walker.filter_entry(|e| !is_hidden(e)) {
         let entry = entry.unwrap();
-        if let Some(file_type) = detect_file_type(&path) {
+        if let Some(file_type) = detect_file_type(entry.path()) {
             let size: u64 = match entry.metadata() {
                 Ok(meta) => {
                     meta.len()
@@ -54,10 +54,9 @@ pub fn scan(path: PathBuf) -> Vec<ScannedFile> {
             };  
             let path: PathBuf = entry.into_path();
 
-            if let Some(file_type) = detect_file_type(&path) {
-                let file: ScannedFile = ScannedFile { path, size, file_type};
-                files.push(file);
-            }   
+            let file: ScannedFile = ScannedFile {path, size, file_type};
+            files.push(file);
+            
         } 
     }
 

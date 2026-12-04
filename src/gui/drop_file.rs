@@ -24,7 +24,7 @@ impl CompApp {
                         
                         if ui.add_sized(button_size, egui::Button::new("Add Files")).clicked() {
                             if let Some(paths) = rfd::FileDialog::new() 
-                                .add_filter("images", &["png"])
+                                .add_filter("images", &["png","jpg", "jpeg", "webp"])
                                 .pick_files()
                             {
                                 self.scanned_file.clear();

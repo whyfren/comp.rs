@@ -60,15 +60,22 @@ pub fn comp_bulk(files: &Vec<SelectedFile>) -> Result<Vec<CompressedFile>, CompE
     let mut compressed_files:  Vec<CompressedFile> = Vec::new();
     for file in files {
         let compressed: CompressedFile;
-        if file.file_type == TypeFile::Png {
-            if file.comprs < 100 {
+        match file.file_type {
+            TypeFile::Png => {
+                if file.comprs < 100 {
                 compressed = png_lossless(file)?;
-            } else {
-                compressed = png_lossy(file)?;
-            }
-            compressed_files.push(compressed)
-        }
-        
+                } else {
+                    compressed = png_lossy(file)?;
+                }
+            },
+            TypeFile::Jpeg => {
+                compressed = jpeg_lossy(file)?;
+            },
+            TypeFile::Webp => {
+                compressed = webp_losless(file)?;
+            },
+        }   
+        compressed_files.push(compressed)
     }
     Ok(compressed_files)
 }
@@ -90,7 +97,6 @@ pub fn comp(file: &SelectedFile) -> Result<CompressedFile, CompError>{
         TypeFile::Webp => {
             compressed = webp_losless(file)?;
         },
-        _ => return Err(CompError::UnsupportedFormat)
     }
 
     Ok(compressed)
@@ -105,7 +111,7 @@ fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     if let Some(parent) = file.out_path.parent() {
         std::fs::create_dir_all(parent)?;
     };
-    let options = Options::from_preset(6);
+    let options = Options::from_preset(file.comprs);
 
     let (_before, after) = optimize(&input, &output, &options)?;
     
@@ -140,7 +146,7 @@ fn jpeg_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError>{
 
     let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out_file, quality);
 
-    let _ = img.write_with_encoder(encoder);
+    img.write_with_encoder(encoder)?;
 
     let after = std::fs::metadata(&file.out_path)?.len();
     let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after), file_type: (TypeFile::Jpeg) };
@@ -157,7 +163,7 @@ fn webp_losless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
 
     let encoder = image::codecs::webp::WebPEncoder::new_lossless(&mut out_file);
 
-    let _ = img.write_with_encoder(encoder);
+    img.write_with_encoder(encoder)?;
 
     let after = std::fs::metadata(&file.out_path)?.len();
     let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after), file_type: (TypeFile::Webp) };
