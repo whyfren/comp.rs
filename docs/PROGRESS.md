@@ -1,6 +1,11 @@
 # PROGRESS
 
-[x] MVP (Minimum Viable Project)
-[ ] Better distribution (adding installer)
-[ ] Adding More Argument to CLI
-[ ] Enhance GUI
+## Upcoming
+- [ ] Adding More Argument to CLI
+
+## Done
+- [x] MVP (Minimum Viable Project)
+- [x] Better distribution (adding installer)
+- [x] adding png and webp to supported format
+- [x] Enhance GUI
+
