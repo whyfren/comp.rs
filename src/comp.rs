@@ -76,18 +76,23 @@ pub fn comp_bulk(files: &Vec<SelectedFile>) -> Result<Vec<CompressedFile>, CompE
 pub fn comp(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     
     let compressed: CompressedFile;
-    if file.file_type == TypeFile::Png {
-        if file.comprs < 100 {
+    match file.file_type {
+        TypeFile::Png => {
+            if file.comprs < 100 {
             compressed = png_lossless(file)?;
-        } else {
-            compressed = png_lossy(file)?;
-        }
-            
-    } else {
-        return Err(CompError::UnsupportedFormat);
+            } else {
+                compressed = png_lossy(file)?;
+            }
+        },
+        TypeFile::Jpeg => {
+            compressed = jpeg_lossy(file)?;
+        },
+        TypeFile::Webp => {
+            compressed = webp_losless(file)?;
+        },
+        _ => return Err(CompError::UnsupportedFormat)
     }
-        
-    
+
     Ok(compressed)
 }
 
@@ -99,8 +104,8 @@ fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     let output = OutFile::from_path(PathBuf::from(file.out_path.clone()));
     if let Some(parent) = file.out_path.parent() {
         std::fs::create_dir_all(parent)?;
-    }
-    let options = Options::from_preset(file.comprs);
+    };
+    let options = Options::from_preset(6);
 
     let (_before, after) = optimize(&input, &output, &options)?;
     
@@ -112,11 +117,50 @@ fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     
     let input = InFile::Path(file.path.clone());
     let output = OutFile::from_path(PathBuf::from(&file.out_path.clone()));
-    // Level 4 is a good balance of spe ed and compression
+    if let Some(parent) = file.out_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    };
     let options = Options::from_preset(2);
 
     let (_before, after) = optimize(&input, &output, &options)?;
     
     let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after as u64), file_type: (TypeFile::Png) };
+    Ok(compressed)
+}
+
+fn jpeg_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError>{
+    let img = image::ImageReader::open(&file.path)?.decode()?;
+    if let Some(parent) = file.out_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    };
+
+    let mut out_file = std::fs::File::create(&file.out_path)?;
+    
+    let quality = 100 - (file.comprs * 10);
+
+    let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out_file, quality);
+
+    let _ = img.write_with_encoder(encoder);
+
+    let after = std::fs::metadata(&file.out_path)?.len();
+    let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after), file_type: (TypeFile::Jpeg) };
+    Ok(compressed)
+}
+
+fn webp_losless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
+    let img = image::ImageReader::open(&file.path)?.decode()?;
+    if let Some(parent) = file.out_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    };
+
+    let mut out_file = std::fs::File::create(&file.out_path)?;
+
+    let encoder = image::codecs::webp::WebPEncoder::new_lossless(&mut out_file);
+
+    let _ = img.write_with_encoder(encoder);
+
+    let after = std::fs::metadata(&file.out_path)?.len();
+    let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after), file_type: (TypeFile::Webp) };
+
     Ok(compressed)
 }
