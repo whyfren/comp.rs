@@ -4,8 +4,6 @@ use walkdir::{
     DirEntry,
 };
 
-use crate::scan::TypeFile::Png;
-
 pub struct ScannedFile {
     pub path: PathBuf,
     pub size: u64,

@@ -3,8 +3,7 @@ use comp_rs::select::{OutPath, SelectedFile, selected_file};
 use eframe::{egui};
 
 use comp_rs::comp::{CompError, CompressedFile, comp};
-use rfd;
-use comp_rs::{self, ScannedFile, scan};
+use comp_rs::{self, ScannedFile};
 
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
@@ -98,7 +97,7 @@ impl eframe::App for CompApp {
                     ui.add(egui::Slider::new(&mut self.comprs, 0..=6).text("oxipng compress scale"));
 
 
-                    if ui.button("Preview").clicked() {
+                    if ui.button("Next").clicked() {
                         for (file, is_checked) in &self.scanned_file {
                             if *is_checked {
                                 let selected: SelectedFile = selected_file(&file, self.out_mode, self.comprs);
@@ -123,40 +122,40 @@ impl eframe::App for CompApp {
 
 
                             egui::ScrollArea::vertical()
-                        .max_height(ui.available_height() - 120.0)
-                        .show(ui, |ui|{
-            
-                            for row in self.selected_file.chunks_mut(columns) {
-                                ui.horizontal(|ui|{
-                                    for file in row {
-                                        egui::Frame::group(ui.style())
-                                            .corner_radius(8.0)
-                                            .show(ui, |ui|{
-                                                ui.vertical(|ui|{
-                                                    ui.set_width(card_width);
-                                                let file_name = file.path
-                                                    .file_name()
-                                                    .and_then(|n| n.to_str())
-                                                    .unwrap_or("unknwon");
-                                                let size_mb: f64 = file.size as f64 / 1_048_576.0;
+                                .max_height(ui.available_height() - 120.0)
+                                .show(ui, |ui|{
+                    
+                                    for row in self.selected_file.chunks_mut(columns) {
+                                        ui.horizontal(|ui|{
+                                            for file in row {
+                                                egui::Frame::group(ui.style())
+                                                    .corner_radius(8.0)
+                                                    .show(ui, |ui|{
+                                                        ui.vertical(|ui|{
+                                                            ui.set_width(card_width);
+                                                        let file_name = file.path
+                                                            .file_name()
+                                                            .and_then(|n| n.to_str())
+                                                            .unwrap_or("unknwon");
+                                                        let size_mb: f64 = file.size as f64 / 1_048_576.0;
 
-                                                ui.strong(format!("{}", file_name));
-                                                ui.label(format!("{:.2}MB", size_mb));
-                            
-                                                });
-                                            });
+                                                        ui.strong(format!("{}", file_name));
+                                                        ui.label(format!("{:.2}MB", size_mb));
+                                    
+                                                        });
+                                                    });
+                                            }
+                                        });
+                                        ui.add_space(6.0);
                                     }
                                 });
-                                ui.add_space(6.0);
-                            }
-                        });
 
                             
                         });
 
                     
 
-                    if ui.button("Compress").clicked() {
+                    if ui.button("Next").clicked() {
                         self.total_before = 0;
                         self.total_after = 0;
                         for file in &self.selected_file {
@@ -194,6 +193,28 @@ impl eframe::App for CompApp {
                     ui.label(format!("{}/{} files done", self.compressed_file.len(), self.total_file)); 
                     ui.spinner();
 
+                    let progress = if self.total_file > 0 {
+                        self.compressed_file.len() as f32 / self.total_file as f32
+                    } else {
+                        0.0
+                    };
+
+                    ui.add(egui::ProgressBar::new(progress).show_percentage());
+
+                    egui::ScrollArea::vertical().show(ui, |ui|{
+                        for file in &self.compressed_file {
+                            // let size_after = self.total_after as f64 / 1_048_576.0;
+                            // let size_before = self.total_before as f64 / 1_048_576.0;
+                            // let save = size_before - size_after;
+
+                            // ui.label(format!("before: {:.2}MB", size_before));
+                            // ui.label(format!("after: {:.2}MB", size_after));
+                            // ui.label(format!("save {:.2}MB memory", save));
+                            let size_mb = file.size as f64 / 1_048_576.0;
+                            ui.label(format!("✓ {} ({:.2} MB)", file.path.display(), size_mb));
+                        }
+                    });
+
                     
                     
                     if let Some(rx) = &self.rx {
@@ -222,17 +243,52 @@ impl eframe::App for CompApp {
                     let size_after = self.total_after as f64 / 1_048_576.0;
                     let size_before = self.total_before as f64 / 1_048_576.0;
                     let save = size_before - size_after;
+                    
 
                     ui.label(format!("before: {:.2}MB", size_before));
                     ui.label(format!("after: {:.2}MB", size_after));
                     ui.label(format!("save {:.2}MB memory", save));
 
-                    for file in &self.compressed_file {
-                        ui.label(format!("compressed to {}", file.path.display()));
+                    egui::scroll_area::ScrollArea::vertical()
+                        .max_height(ui.available_height() - 50.0)
+                        .show(ui, |ui| {
+
+
+                            egui::ScrollArea::vertical()
+                                .max_height(ui.available_height() - 120.0)
+                                .show(ui, |ui|{
+                    
+                                    for row in self.compressed_file.chunks_mut(columns) {
+                                        ui.horizontal(|ui|{
+                                            for file in row {
+                                                egui::Frame::group(ui.style())
+                                                    .corner_radius(8.0)
+                                                    .show(ui, |ui|{
+                                                        ui.vertical(|ui|{
+                                                            ui.set_width(card_width);
+                                                        let file_name = file.path
+                                                            .file_name()
+                                                            .and_then(|n| n.to_str())
+                                                            .unwrap_or("unknwon");
+                                                        let size_mb: f64 = file.size as f64 / 1_048_576.0;
+
+                                                        ui.strong(format!("{}", file_name));
+                                                        ui.label(format!("{:.2}MB", size_mb));
+                                    
+                                                        });
+                                                    });
+                                            }
+                                        });
+                                        ui.add_space(6.0);
+                                    }
+                                });
+
+                            
+                        });
+
+                    if ui.button("Back to start").clicked() {
+                        self.state = State::DropFile;
                     }
-
-
-
                 }
             }
             
