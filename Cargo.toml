@@ -27,4 +27,7 @@ eframe = "0.37.0"
 image = "0.25.10"
 oxipng = "10.2.1"
 rfd = "0.18.0"
+semver = "1.0.28"
+serde = { version = "1.0.229", features = ["derive"] }
+ureq = { version = "3.5.2", features = ["json"] }
 walkdir = "2.5.1"
