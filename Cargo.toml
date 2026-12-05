@@ -1,6 +1,6 @@
 [package]
 name = "comp-rs"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2024"
 description = "Fast image directory scanner and compressor with CLI and GUI"
 license = "MIT"
@@ -8,6 +8,8 @@ repository = "https://github.com/whyfren/comp.rs"
 readme = "README.md"
 keywords = ["image", "compression", "png", "cli", "gui"]
 categories = ["command-line-utilities", "multimedia::images"]
+exclude = ["docs/ScreenShoot/*", "dist/*"]
+icons = ["comp-rs.png"]
 
 [package.metadata.packager]
 out-dir = "dist"
@@ -22,6 +24,7 @@ Section -AddToPath
   nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -Command "$p = [Environment]::GetEnvironmentVariable(\"Path\", \"User\"); if ($p -notlike \"*$INSTDIR*\") { [Environment]::SetEnvironmentVariable(\"Path\", \"$p;$INSTDIR\", \"User\") }"'
 SectionEnd
 '''
+
 [dependencies]
 eframe = "0.37.0"
 egui_extras = { version = "0.37.0", features = ["image", "file"] }
