@@ -8,4 +8,5 @@
 - [x] Better distribution (adding installer)
 - [x] adding png and webp to supported format
 - [x] Enhance GUI
+- [x] Adding docs.rs documentation for developers
 
