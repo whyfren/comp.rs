@@ -5,7 +5,12 @@
 A lightweight image compressor fully written in rust
 
 ## SneakPeek
-Coming Soon!
+
+| Main Menu | Preview |
+| :---: | :---: |
+|![Main Menu](docs/ScreenShoot/MainMenu.png)|![Preview](docs/ScreenShoot/Preview.png)|
+
+You can check the full image in our [Gallery](docs/GALLERY.md)
 
 ## Features
 ### Recursive folder scan
