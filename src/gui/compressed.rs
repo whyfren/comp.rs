@@ -40,12 +40,12 @@ impl CompApp {
                                                         } else {
                                                             format!("file://{}", file.path.display())
                                                         };
-                                                        
-                                                        ui.add(
-                                                        egui::Image::new(url)
-                                                                .max_width(self.card_width - 20.0)
-                                                                .max_height(120.0)
+
+                                                        ui.add_sized(
+                                                    egui::vec2(self.card_width - 20.0, 120.0),
+                                                    egui::Image::new(url)
                                                                 .corner_radius(8.0)
+                                                                .maintain_aspect_ratio(true),
                                                         );
 
 
