@@ -7,7 +7,7 @@ impl CompApp {
             .resizable(true)
             .default_size(300.0)
             .show(ui, |ui|{
-                ui.label("someting here");
+                ui.label("Image Compressor");
             });
     }
 }

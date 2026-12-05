@@ -1,6 +1,6 @@
 [package]
 name = "comp-rs"
-version = "0.2.0-beta.1"
+version = "0.3.0"
 edition = "2024"
 description = "Fast image directory scanner and compressor with CLI and GUI"
 license = "MIT"
@@ -24,7 +24,11 @@ SectionEnd
 '''
 [dependencies]
 eframe = "0.37.0"
+egui_extras = { version = "0.37.0", features = ["image", "file"] }
 image = "0.25.10"
 oxipng = "10.2.1"
 rfd = "0.18.0"
+semver = "1.0.28"
+serde = { version = "1.0.229", features = ["derive"] }
+ureq = { version = "3.5.2", features = ["json"] }
 walkdir = "2.5.1"

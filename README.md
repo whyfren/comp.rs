@@ -1,6 +1,6 @@
 # comp.rs
 ![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)
-![Crates.io](https://img.shields.io/crates/v/comp-rs?style=for-the-badge&logo=rust)
+![Crates.io](https://img.shields.io/crates/v/comp-rs?include_prereleases&style=for-the-badge&logo=rust)
 
 A lightweight image compressor fully written in rust
 
@@ -9,10 +9,10 @@ Coming Soon!
 
 ## Features
 ### Recursive folder scan
-analyze ur folder and found potential file media to compress
+Analyze ur folder and found potential file media to compress
 
 ### CLI and GUI in one library
-complete docs in how to use
+Complete docs in how to use
 
 ### Drag and drop
 You can drag and drop your files
@@ -52,30 +52,39 @@ fn main() {
     println!("Compressed {} files!", compressed.len());
 }
 ```
+### Library documentation
+You can find our full documentation in [docs.rs/comp-rs/latest](https://docs.rs/comp-rs/latest/comp_rs/)
+
 
 ## How To Use
 ### GUI
 ```bash
 comp-rs
 ```
-or click our desktop icon
+Or click our desktop icon
 
 ### CLI
 ```bash
 comp-rs scan
 ```
+This CLI, will scan root directory and compresses and save the compressed file beside the actual file.
+
+More CLI argument are upcomming
+
 ## Roadmap
 You can check new feature or upcoming feaure in [PROGRESS.md](docs/PROGRESS.md)
 
 
 ## How to contribute
-- install rust in [rustup.rs](https://rustup.rs/)
-- fork our repo 
+- Install rust in [rustup.rs](https://rustup.rs/)
+- Fork our repo 
 ```bash
 gh repo fork whyfren/comp.rs --clone
 ```
-- commit your changes
-- create pull request
+- Create new branch `feat/<YOUR_FEATURE>` or `docs/<YOUR_CHANGES>`
+- Commit your changes
+- Create pull request to `develop` branch
+**Feel Free To Contribute!**
 
 ## License
 [MIT](LICENSE.md)
