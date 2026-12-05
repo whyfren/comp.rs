@@ -65,6 +65,9 @@ impl CompApp {
 
                     if ui.button("Back to menu").clicked() {
                         self.state = State::DropFile;
+                        self.compressed_file.clear();
+                        self.scanned_file.clear();
+                        self.selected_file.clear();
                     }
     }
 }
