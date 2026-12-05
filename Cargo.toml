@@ -24,6 +24,7 @@ SectionEnd
 '''
 [dependencies]
 eframe = "0.37.0"
+egui_extras = { version = "0.37.0", features = ["image", "file"] }
 image = "0.25.10"
 oxipng = "10.2.1"
 rfd = "0.18.0"

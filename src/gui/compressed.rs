@@ -63,7 +63,7 @@ impl CompApp {
                             
                         });
 
-                    if ui.button("Back to start").clicked() {
+                    if ui.button("Back to menu").clicked() {
                         self.state = State::DropFile;
                     }
     }
