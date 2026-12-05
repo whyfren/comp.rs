@@ -48,6 +48,9 @@ pub struct CompApp {
     rx: Option<Receiver<Result<CompressedFile, CompError>>>,
     update_rx: Option<Receiver<Option<UpdateInfo>>>,
     update_info: Option<UpdateInfo>,
+
+    columns: usize,
+    card_width: f32,
 }
 
 impl eframe::App for CompApp {
@@ -55,8 +58,18 @@ impl eframe::App for CompApp {
         egui::CentralPanel::default().show(ui, |ui| {
             self.render_header(ui);
             self.render_side_bar(ui);
-            let card_width = 200.0;
-            let columns = (ui.available_width() / (card_width + 12.0)).floor().max(1.0) as usize;
+
+
+            let min_card_width = 200.0;
+            let spacing = 20.0;
+            let available = ui.available_width() - 24.0;
+
+            self.columns = ((available + spacing) / (min_card_width + spacing))
+                .floor()
+                .max(1.0) as usize;
+
+            let total_spacing = spacing * (self.columns.saturating_sub(1) as f32);
+            self.card_width = (available - total_spacing ) / self.columns as f32;
 
             match self.state {
                 State::DropFile => {
@@ -102,6 +115,9 @@ impl Default for CompApp {
             rx: None,
             update_rx: Some(rx),
             update_info: None,
+
+            card_width: 0.0,
+            columns: 0,
         }
     }
 }

@@ -5,21 +5,18 @@ use comp_rs::select::{OutPath, SelectedFile, selected_file};
 
 impl CompApp {
     pub fn render_select(&mut self, ui: &mut egui::Ui) {
-        let card_width = 200.0;
-        let columns = (ui.available_width() / (card_width + 12.0)).floor().max(1.0) as usize;
-
         egui::ScrollArea::vertical()
                         .max_height(ui.available_height() - 120.0)
                         .show(ui, |ui|{
             
-                            for row in self.scanned_file.chunks_mut(columns) {
+                            for row in self.scanned_file.chunks_mut(self.columns) {
                                 ui.horizontal(|ui|{
                                     for (file, is_checked) in row {
                                         egui::Frame::group(ui.style())
                                             .corner_radius(8.0)
                                             .show(ui, |ui|{
                                                 ui.vertical(|ui|{
-                                                    ui.set_width(card_width);
+                                                    ui.set_width(self.card_width);
                                                 let file_name = file.path
                                                     .file_name()
                                                     .and_then(|n| n.to_str())

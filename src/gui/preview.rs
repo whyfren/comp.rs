@@ -7,9 +7,6 @@ use comp_rs::comp::comp;
 
 impl CompApp {
     pub fn render_preview(&mut self, ui: &mut egui::Ui) {
-        let card_width = 200.0;
-        let columns = (ui.available_width() / (card_width + 12.0)).floor().max(1.0) as usize;
-
         ui.label("we're gonna compress this list of file:");
                     egui::scroll_area::ScrollArea::vertical()
                         .max_height(ui.available_height() - 80.0)
@@ -20,14 +17,14 @@ impl CompApp {
                                 .max_height(ui.available_height() - 120.0)
                                 .show(ui, |ui|{
                     
-                                    for row in self.selected_file.chunks_mut(columns) {
+                                    for row in self.selected_file.chunks_mut(self.columns) {
                                         ui.horizontal(|ui|{
                                             for file in row {
                                                 egui::Frame::group(ui.style())
                                                     .corner_radius(8.0)
                                                     .show(ui, |ui|{
                                                         ui.vertical(|ui|{
-                                                            ui.set_width(card_width);
+                                                            ui.set_width(self.card_width);
                                                         let file_name = file.path
                                                             .file_name()
                                                             .and_then(|n| n.to_str())
