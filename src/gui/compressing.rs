@@ -19,13 +19,6 @@ impl CompApp {
 
                     egui::ScrollArea::vertical().show(ui, |ui|{
                         for file in &self.compressed_file {
-                            // let size_after = self.total_after as f64 / 1_048_576.0;
-                            // let size_before = self.total_before as f64 / 1_048_576.0;
-                            // let save = size_before - size_after;
-
-                            // ui.label(format!("before: {:.2}MB", size_before));
-                            // ui.label(format!("after: {:.2}MB", size_after));
-                            // ui.label(format!("save {:.2}MB memory", save));
                             let size_mb = file.size as f64 / 1_048_576.0;
                             ui.label(format!("✓ {} ({:.2} MB)", file.path.display(), size_mb));
                         }

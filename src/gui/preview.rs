@@ -30,6 +30,19 @@ impl CompApp {
                                                             .and_then(|n| n.to_str())
                                                             .unwrap_or("unknwon");
                                                         let size_mb: f64 = file.size as f64 / 1_048_576.0;
+                                                        
+                                                        let url = if cfg!(target_os = "windows") {
+                                                            format!("file:///{}", file.path.display())
+                                                        } else {
+                                                            format!("file://{}", file.path.display())
+                                                        };
+                                                        
+                                                        ui.add(
+                                                            egui::Image::new(url)
+                                                                .max_width(self.card_width - 20.0)
+                                                                .max_height(120.0)
+                                                                .corner_radius(8.0)
+                                                        );
 
                                                         ui.strong(format!("{}", file_name));
                                                         ui.label(format!("{:.2}MB", size_mb));

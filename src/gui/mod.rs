@@ -127,6 +127,9 @@ pub fn gui_run() {
         let _ = eframe::run_native(
             "comp-rs",
             options,
-            Box::new(|_cc| Ok(Box::new(CompApp::default()))),
+            Box::new(|cc| {
+                egui_extras::install_image_loaders(&cc.egui_ctx);
+                Ok(Box::new(CompApp::default()))
+            }),
         );
 }
