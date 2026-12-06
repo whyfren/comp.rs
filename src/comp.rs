@@ -118,33 +118,53 @@ fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError>{
 
 /// jpeg lossy compression form Image crates
 fn jpeg_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError>{
+    let mut buffer: Vec<u8> = Vec::new();
     let img = image::ImageReader::open(&file.path)?.decode()?;
     if let Some(parent) = file.out_path.parent() {
         std::fs::create_dir_all(parent)?;
     };
-    let mut out_file = std::fs::File::create(&file.out_path)?;
+    
     let quality = 100 - (file.comprs * 10);
-    let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out_file, quality);
+    let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buffer, quality);
     
     img.to_rgb8().write_with_encoder(encoder)?;
 
-    let after = std::fs::metadata(&file.out_path)?.len();
-    let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after), file_type: (TypeFile::Jpeg) };
+    let final_size = if file.mode == CompMode::Default && (buffer.len() as u64) >= file.size {
+        if file.path != file.out_path {
+            std::fs::copy(&file.path, &file.out_path)?;
+        }  
+        file.size
+    } else {
+        std::fs::write(&file.out_path, &buffer)?;
+        buffer.len() as u64
+    };
+
+    
+    let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (final_size), file_type: (TypeFile::Jpeg) };
     Ok(compressed)
 }
 
 /// jpeg lossy compression form Image crates
 fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
+    let mut buffer: Vec<u8> = Vec::new();
     let img = image::ImageReader::open(&file.path)?.decode()?;
     if let Some(parent) = file.out_path.parent() {
         std::fs::create_dir_all(parent)?;
     };
-    let mut out_file = std::fs::File::create(&file.out_path)?;
-    let encoder = image::codecs::webp::WebPEncoder::new_lossless(&mut out_file);
+
+    let encoder = image::codecs::webp::WebPEncoder::new_lossless(&mut buffer);
 
     img.write_with_encoder(encoder)?;
 
-    let after = std::fs::metadata(&file.out_path)?.len();
-    let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after), file_type: (TypeFile::Webp) };
+    let final_size = if file.mode == CompMode::Default && (buffer.len() as u64) >= file.size {
+        if file.path != file.out_path {
+            std::fs::copy(&file.path, &file.out_path)?;
+        }  
+        file.size
+    } else {
+        std::fs::write(&file.out_path, &buffer)?;
+        buffer.len() as u64
+    };
+    let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (final_size), file_type: (TypeFile::Webp) };
     Ok(compressed)
 }
