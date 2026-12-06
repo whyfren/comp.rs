@@ -14,13 +14,13 @@ You can check the full image in our [Gallery](docs/GALLERY.md)
 
 ## Features
 ### Recursive folder scan
-Analyze ur folder and found potential file media to compress
+- Analyze ur folder and found potential file media to compress
 
 ### CLI and GUI in one library
-Complete docs in how to use
+- Complete docs in how to use
 
 ### Drag and drop
-You can drag and drop your files
+- You can drag and drop your files
 
 ### Supported Format:
 - Png
@@ -60,7 +60,6 @@ fn main() {
 ### Library documentation
 You can find our full documentation in [docs.rs/comp-rs/latest](https://docs.rs/comp-rs/latest/comp_rs/)
 
-
 ## How To Use
 ### GUI
 ```bash
@@ -89,6 +88,7 @@ gh repo fork whyfren/comp.rs --clone
 - Create new branch `feat/<YOUR_FEATURE>` or `docs/<YOUR_CHANGES>`
 - Commit your changes
 - Create pull request to `develop` branch
+
 **Feel Free To Contribute!**
 
 ## License

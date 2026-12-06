@@ -9,7 +9,7 @@ readme = "README.md"
 keywords = ["image", "compression", "png", "cli", "gui"]
 categories = ["command-line-utilities", "multimedia::images"]
 exclude = ["docs/ScreenShoot/*", "dist/*"]
-icons = ["comp-rs.png"]
+icons = ["comp-rs.ico", "comp-rs.png"]
 
 [package.metadata.packager]
 out-dir = "dist"
@@ -24,6 +24,9 @@ Section -AddToPath
   nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -Command "$p = [Environment]::GetEnvironmentVariable(\"Path\", \"User\"); if ($p -notlike \"*$INSTDIR*\") { [Environment]::SetEnvironmentVariable(\"Path\", \"$p;$INSTDIR\", \"User\") }"'
 SectionEnd
 '''
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
 
 [dependencies]
 eframe = "0.37.0"

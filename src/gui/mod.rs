@@ -123,13 +123,20 @@ impl Default for CompApp {
 }
 
 pub fn gui_run() {
-    let options = eframe::NativeOptions::default();
-        let _ = eframe::run_native(
-            "comp-rs",
-            options,
-            Box::new(|cc| {
-                egui_extras::install_image_loaders(&cc.egui_ctx);
-                Ok(Box::new(CompApp::default()))
-            }),
-        );
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../comp-rs.png"))
+        .expect("Failed to load icon");
+
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default().with_icon(icon),
+        ..Default::default()
+    };
+
+    let _ = eframe::run_native(
+        "comp-rs",
+        options,
+        Box::new(|cc| {
+            egui_extras::install_image_loaders(&cc.egui_ctx);
+            Ok(Box::new(CompApp::default()))
+        }),
+    );
 }
