@@ -7,9 +7,7 @@ use cli::{Cli, Commands};
 pub mod cli;
 pub mod gui;
 
-
 fn main() -> Result<(), CompError> {
-
     let cli = Cli::parse();
 
     match cli.command {

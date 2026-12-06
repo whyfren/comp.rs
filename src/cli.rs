@@ -1,27 +1,22 @@
-use comp_rs::scan::{
-    scan
-};
-use comp_rs::select::{
-    selected_file_bulk,
-    OutPath,
-    CompMode
-};
-use comp_rs::comp::{
-    CompError, comp
-};
+use comp_rs::comp::{CompError, comp};
+use comp_rs::scan::scan;
+use comp_rs::select::{CompMode, OutPath, selected_file_bulk};
 
-use rayon::prelude::*;
 use clap::{Parser, Subcommand, ValueEnum};
-use std::path::PathBuf;
 use indicatif::{ProgressBar, ProgressStyle};
+use rayon::prelude::*;
+use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "comp.rs", version, about = "Fast image directory scanner and compressor")]
+#[command(
+    name = "comp.rs",
+    version,
+    about = "Fast image directory scanner and compressor"
+)]
 pub struct Cli {
     #[command(subcommand)]
-    pub command: Option<Commands>
+    pub command: Option<Commands>,
 }
-
 
 #[derive(Subcommand)]
 pub enum Commands {
@@ -38,7 +33,7 @@ pub enum Commands {
         /// Compression level (0-6)
         #[arg(short, long, default_value_t = 2, value_parser = clap::value_parser!(u8).range(0..=6))]
         level: u8,
-    }
+    },
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -50,11 +45,10 @@ pub enum CliOutMode {
 
 pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompError> {
     println!("scanning...");
-    let out_mode =  match mode {
+    let out_mode = match mode {
         CliOutMode::Beside => OutPath::Beside,
         CliOutMode::Folder => OutPath::Folder,
         CliOutMode::Replace => OutPath::Replace,
-
     };
 
     let files = scan(path);
@@ -66,17 +60,13 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
         ProgressStyle::default_bar()
             .template("[{elapsed_precise}] [{bar:40.cyan/blue}] {pos}/{len} ({msg})")
             .unwrap()
-            .progress_chars("#>-")
+            .progress_chars("#>-"),
     );
 
     println!("done scanning!");
     println!("===================================================");
 
-
-    
-    
     for file in &selected {
-        
         print!("{}  ", file.path.display());
         print!("{} bytes    ", file.size);
         let size_mb: f64 = file.size as f64 / 1_048_576.0;
@@ -89,10 +79,15 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
 
     println!("compressing...");
 
-    let total_after: u64 = selected.par_iter()
-        .map(|file|{
+    let total_after: u64 = selected
+        .par_iter()
+        .map(|file| {
             progress.set_message(
-                file.path.file_name().unwrap_or_default().to_string_lossy().to_string(),
+                file.path
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .to_string(),
             );
             let after_size = match comp(file) {
                 Ok(compressed) => {
@@ -115,13 +110,12 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
         })
         .sum();
 
-    
     progress.finish_with_message("done compressing!");
     println!("===================================================");
     let size_after = total_after as f64 / 1_048_576.0;
     let size_before = total_before as f64 / 1_048_576.0;
     let save = size_before - size_after;
-                    
+
     println!("Before: {:.2}MB", size_before);
     println!("After: {:.2}MB", size_after);
     println!("Save {:.2}MB Memory", save);
