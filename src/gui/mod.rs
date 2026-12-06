@@ -1,6 +1,6 @@
-use comp_rs::select::{OutPath, SelectedFile, CompMode};
+use comp_rs::select::{CompMode, OutPath, SelectedFile};
 // use eframe::egui::util::undoer;
-use eframe::{egui};
+use eframe::egui;
 
 use comp_rs::comp::{CompError, CompressedFile};
 use comp_rs::{self, ScannedFile};
@@ -10,30 +10,33 @@ use std::thread;
 
 use updater::UpdateInfo;
 
-
 // use crate::gui::State::Compressed;
 mod header;
 mod sidebar;
 
+mod compressed;
+mod compressing;
 mod drop_file;
 mod preview;
 mod select;
-mod compressing;
-mod compressed;
 mod updater;
 
 #[derive(Default)]
 pub enum State {
     #[default]
-    DropFile, 
+    DropFile,
     Select,
     Preview,
     Compressing,
     Compressed,
 }
 
-
-
+pub struct Color {
+    pub rust: egui::Color32,
+    pub neon: egui::Color32,
+    pub primary: egui::Color32,
+    pub secondary: egui::Color32,
+}
 
 pub struct CompApp {
     state: State,
@@ -55,6 +58,7 @@ pub struct CompApp {
 
     columns: usize,
     card_width: f32,
+    color: Color,
 }
 
 impl eframe::App for CompApp {
@@ -62,7 +66,6 @@ impl eframe::App for CompApp {
         egui::CentralPanel::default().show(ui, |ui| {
             self.render_header(ui);
             self.render_side_bar(ui);
-
 
             let min_card_width = 200.0;
             let spacing = 20.0;
@@ -73,7 +76,7 @@ impl eframe::App for CompApp {
                 .max(1.0) as usize;
 
             let total_spacing = spacing * (self.columns.saturating_sub(1) as f32);
-            self.card_width = (available - total_spacing ) / self.columns as f32;
+            self.card_width = (available - total_spacing) / self.columns as f32;
 
             match self.state {
                 State::DropFile => {
@@ -92,7 +95,6 @@ impl eframe::App for CompApp {
                     self.render_compressed(ui);
                 }
             }
-            
         });
     }
 }
@@ -100,7 +102,7 @@ impl eframe::App for CompApp {
 impl Default for CompApp {
     fn default() -> Self {
         let (tx, rx) = mpsc::channel();
-        thread::spawn(move|| {
+        thread::spawn(move || {
             let info = updater::check_updates();
             let _ = tx.send(info);
         });
@@ -124,6 +126,18 @@ impl Default for CompApp {
 
             card_width: 0.0,
             columns: 0,
+            color: Color::default(),
+        }
+    }
+}
+
+impl Default for Color {
+    fn default() -> Self {
+        Self {
+            rust: egui::Color32::from_rgb(254, 117, 31),
+            neon: egui::Color32::from_rgb(196, 255, 1),
+            primary: egui::Color32::from_rgb(21, 22, 28),
+            secondary: egui::Color32::from_rgb(33, 36, 42),
         }
     }
 }

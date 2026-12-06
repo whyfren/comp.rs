@@ -56,7 +56,7 @@ impl CompApp {
                                 });
                     ui.label("we're gonna compress this list of file");
 
-                    ui.horizontal(|ui|{
+                    ui.horizontal_centered(|ui|{
                         ui.vertical(|ui|{
                             ui.label("Output mode :");
                             ui.horizontal(|ui|{
@@ -98,6 +98,7 @@ impl CompApp {
                             
                             if ui.button("Back to Select").clicked() {
                                 self.selected_file.clear();
+                                self.preview_file.clear();
                                 self.state = State::Select;
                             }
                         });
