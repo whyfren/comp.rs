@@ -40,6 +40,7 @@ pub struct CompApp {
     // ui: ui,?
     folder_path: String,
     scanned_file: Vec<(ScannedFile, bool)>,
+    preview_file: Vec<ScannedFile>,
     selected_file: Vec<SelectedFile>,
     compressed_file: Vec<CompressedFile>,
     total_file: usize,
@@ -108,6 +109,7 @@ impl Default for CompApp {
             state: State::DropFile,
             folder_path: ".".to_string(),
             scanned_file: Vec::new(),
+            preview_file: Vec::new(),
             selected_file: Vec::new(),
             compressed_file: Vec::new(),
             total_file: 0,

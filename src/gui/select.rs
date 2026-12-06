@@ -1,7 +1,6 @@
 use eframe::egui::{self};
 use crate::gui::{CompApp, State};
-
-use comp_rs::select::{OutPath, SelectedFile, selected_file};
+use comp_rs::{ScannedFile};
 
 impl CompApp {
     pub fn render_select(&mut self, ui: &mut egui::Ui) {
@@ -48,29 +47,41 @@ impl CompApp {
                     
 
                     // heheheheheehehea;    ahsdofhadfhapdf 
-                    ui.label("Output mode :");
                     ui.horizontal(|ui|{
-                        ui.selectable_value(&mut self.out_mode, OutPath::Beside, "Beside");
-                        ui.selectable_value(&mut self.out_mode, OutPath::Folder, "Folder");
-                        ui.selectable_value(&mut self.out_mode, OutPath::Replace, "Replace");
-                    });
-                    ui.add(egui::Slider::new(&mut self.comprs, 0..=6).text("oxipng compress scale"));
+                        ui.vertical(|ui|{
+                            if ui.button("Select ALL").clicked() {
+                                self.scanned_file.iter_mut().for_each(|(_, is_checked)| *is_checked = true);
+                            }
+                            if ui.button("Un-Select ALL").clicked() {
+                                self.scanned_file.iter_mut().for_each(|(_, is_checked)| *is_checked = false);
+                            }
 
-
-                    if ui.button("Next").clicked() {
-                        for (file, is_checked) in &self.scanned_file {
-                            if *is_checked {
-                                let selected: SelectedFile = selected_file(&file, self.out_mode, self.comprs, self.comp_mode.clone());
-                                self.selected_file.push(selected);
+                        });
+                        ui.vertical(|ui|{
+                            if ui.button("Next").clicked() {
+                                for (file, is_checked) in &self.scanned_file {
+                                    if *is_checked {
+                                        let preview: ScannedFile = ScannedFile { path: (file.path).clone(), size: (file.size), file_type: (file.file_type) };
+                                        self.preview_file.push(preview);
+                                        // let selected: SelectedFile = selected_file(&file, self.out_mode, self.comprs, self.comp_mode.clone());
+                                        // self.selected_file.push(selected);
+                                    }
+                                    
+                                }
+                                self.state = State::Preview;
                             }
                             
-                        }
-                        self.state = State::Preview;
-                    }
+                            if ui.button("Back to Menu").clicked() {
+                                self.state = State::DropFile;
+                                self.scanned_file.clear();
+                            }
+                        });
+                    });
+                    ui.vertical(|ui|{
+
+                    });
+
                     
-                    if ui.button("Back to Menu").clicked() {
-                        self.state = State::DropFile;
-                    }
                     
     }
 }
