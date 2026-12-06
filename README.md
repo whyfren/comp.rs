@@ -48,12 +48,12 @@ cargo add comp-rs
 ### Quick Example
 ```rust
 use comp_rs::scan::scan;
-use comp_rs::select::{selected_file_bulk, OutPath};
+use comp_rs::select::{selected_file_bulk, OutPath, CompMode};
 use comp_rs::comp::comp_bulk;
 
 fn main() {
     let files = scan("./photos".into());
-    let selected = selected_file_bulk(files, OutPath::Beside, 4);
+    let selected = selected_file_bulk(files, OutPath::Beside, 4, CompMode::Default);
     let compressed = comp_bulk(&selected).unwrap();
     println!("Compressed {} files!", compressed.len());
 }
@@ -72,20 +72,10 @@ Or click our desktop icon
 ```bash
 comp-rs scan
 ```
+Scan and compress file in current folder and do default `mode: beside`, `comprs: 2`
 
-```bash
-cargo run -- --help
-```
-```bash
-cargo run -- scan --help
+You can check more in [CLI Docs](docs/CLI.md)
 
-```bash
-cargo run -- scan ./folder_tes -m replace -l 4
-```
-
-This CLI, will scan root directory and compresses and save the compressed file beside the actual file.
-
-More CLI argument are upcomming
 
 ## Roadmap
 You can check new feature or upcoming feaure in [PROGRESS.md](docs/PROGRESS.md)
