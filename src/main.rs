@@ -1,9 +1,5 @@
-
-use std::env::args;
-
 use comp_rs::comp::CompError;
 use gui::gui_run;
-use cli::cli_run;
 
 use clap::Parser;
 use cli::{Cli, Commands};

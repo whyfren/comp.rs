@@ -95,11 +95,13 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
     }
     progress.finish_with_message("done compressing!");
     println!("===================================================");
+    let size_after = total_after as f64 / 1_048_576.0;
+    let size_before = total_before as f64 / 1_048_576.0;
     let save = size_before - size_after;
                     
-    println!(format!("Before: {:.2}MB", size_before));
-    println!(format!("After: {:.2}MB", size_after));
-    println!(format!("Save {:.2}MB Memory", save));
+    println!("Before: {:.2}MB", size_before);
+    println!("After: {:.2}MB", size_after);
+    println!("Save {:.2}MB Memory", save);
 
     println!("===================================================");
     Ok(())
