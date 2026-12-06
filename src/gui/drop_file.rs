@@ -14,11 +14,11 @@ impl CompApp {
                 let path = dropped.path();
                 if path.is_dir() {
                     for file in scan(path.to_path_buf()) {
-                        self.scanned_file.push((file, true));
+                        self.scanned_file.push((file, false));
                     } 
                 } else if comp_rs::scan::detect_file_type(path).is_some() {
                     let file = comp_rs::scan::scan_single(path.to_path_buf());
-                    self.scanned_file.push((file, true));
+                    self.scanned_file.push((file, false));
                 }
             }
             if !self.scanned_file.is_empty() {
@@ -47,7 +47,7 @@ impl CompApp {
                         self.folder_path = path.display().to_string();
                         self.scanned_file = scan(self.folder_path.clone().into())
                             .into_iter()
-                            .map(|file|(file, true))
+                            .map(|file|(file, false))
                             .collect();
                         self.state = State::Select;
                     }

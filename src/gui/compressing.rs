@@ -2,6 +2,7 @@ use eframe::egui::{self};
 use crate::gui::{CompApp, State};
 
 use std::sync::mpsc::self;
+use std::sync::atomic::Ordering;
 
 impl CompApp {
     pub fn render_compressing(&mut self, ui: &mut egui::Ui) {
@@ -24,27 +25,46 @@ impl CompApp {
                         }
                     });
 
-                    
-                    
-                    if let Some(rx) = &self.rx {
-                        match rx.try_recv() {
-                            Ok(Ok(compressed)) => { 
-                                self.total_after += compressed.size.clone();
-                                self.compressed_file.push(compressed);
-                            }
-                            Ok(Err(err)) => {
-                                println!("Error Compressing: {:?}", err);
-                            }
-                            Err(mpsc::TryRecvError::Empty) => {
-
-                            }
-                            Err(mpsc::TryRecvError::Disconnected) => {
-                                self.rx = None;
-                                self.state = State::Compressed;
-                            }
+                    let canceling = self.cancel_flag
+                        .as_ref()
+                        .map(|cancel| cancel.load(Ordering::Relaxed))
+                        .unwrap_or(false);
+                    if canceling {
+                        ui.label("Cancellation requested; the current file will finish first...");
+                    } else if ui.button("Cancel").clicked() {
+                        if let Some(flag) = &self.cancel_flag {
+                            flag.store(true, Ordering::Relaxed);
                         }
+                        self.state = State::Compressed;
                     }
                     
+                    self.poll_compression();
                     ui.ctx().request_repaint();
+    }
+
+    pub fn poll_compression(&mut self) {
+        let result = self.rx.as_ref().map(|rx| rx.try_recv());
+
+        match result {
+            Some(Ok(Ok(compressed))) => {
+                self.total_after += compressed.size;
+                self.compressed_file.push(compressed);
+            }
+            Some(Ok(Err(err))) => {
+                println!("Error Compressing: {:?}", err);
+            }
+            Some(Err(mpsc::TryRecvError::Empty)) | None => {}
+            Some(Err(mpsc::TryRecvError::Disconnected)) => {
+                self.rx = None;
+                self.cancel_flag = None;
+                self.cancelled = self
+                    .cancel_seen
+                    .as_ref()
+                    .map(|seen| seen.load(Ordering::Relaxed))
+                    .unwrap_or(false);
+                self.cancel_seen = None;
+                self.state = State::Compressed;
+            }
+        }
     }
 }

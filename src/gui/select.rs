@@ -5,6 +5,14 @@ use comp_rs::select::{OutPath, SelectedFile, selected_file};
 
 impl CompApp {
     pub fn render_select(&mut self, ui: &mut egui::Ui) {
+        let mut all_selected = !self.scanned_file.is_empty()
+            && self.scanned_file.iter().all(|(_, selected)| *selected);
+        if ui.checkbox(&mut all_selected, "Select all").changed() {
+            for (_, selected) in &mut self.scanned_file {
+                *selected = all_selected;
+            }
+        }
+
         egui::ScrollArea::vertical()
                         .max_height(ui.available_height() - 120.0)
                         .show(ui, |ui|{

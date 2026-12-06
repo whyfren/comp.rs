@@ -2,6 +2,8 @@ use eframe::egui::{self};
 use crate::gui::{CompApp, State};
 
 use std::sync::mpsc::self;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::thread;
 use comp_rs::comp::comp;
 
@@ -70,11 +72,21 @@ impl CompApp {
                         self.total_file = self.selected_file.len().clone();
 
                         let (tx, rx) = mpsc::channel();
+                        let cancel_flag = Arc::new(AtomicBool::new(false));
+                        let cancel_signal = Arc::clone(&cancel_flag);
+                        let cancel_seen = Arc::new(AtomicBool::new(false));
+                        let seen_signal = Arc::clone(&cancel_seen);
                         let files_to_comp = std::mem::take(&mut self.selected_file);
                         self.compressed_file.clear();
+                        self.cancelled = false;
 
                         thread::spawn(move || {
                             for file in files_to_comp {
+                                if cancel_signal.load(Ordering::Relaxed) {
+                                    seen_signal.store(true, Ordering::Relaxed);
+                                    break;
+                                }
+
                                 let result = comp(&file);
 
                                 if tx.send(result).is_err() {
@@ -84,6 +96,8 @@ impl CompApp {
                         });
 
                         self.rx = Some(rx);
+                        self.cancel_flag = Some(cancel_flag);
+                        self.cancel_seen = Some(cancel_seen);
                         self.state = State::Compressing;
                     }
                     

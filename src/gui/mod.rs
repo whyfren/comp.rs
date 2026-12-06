@@ -5,7 +5,9 @@ use eframe::{egui};
 use comp_rs::comp::{CompError, CompressedFile};
 use comp_rs::{self, ScannedFile};
 
+use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::{self, Receiver};
+use std::sync::Arc;
 use std::thread;
 
 use updater::UpdateInfo;
@@ -46,6 +48,9 @@ pub struct CompApp {
     out_mode: OutPath,
     comprs: u8,
     rx: Option<Receiver<Result<CompressedFile, CompError>>>,
+    cancel_flag: Option<Arc<AtomicBool>>,
+    cancel_seen: Option<Arc<AtomicBool>>,
+    cancelled: bool,
     update_rx: Option<Receiver<Option<UpdateInfo>>>,
     update_info: Option<UpdateInfo>,
 
@@ -113,6 +118,9 @@ impl Default for CompApp {
             out_mode: OutPath::Folder,
             comprs: 4,
             rx: None,
+            cancel_flag: None,
+            cancel_seen: None,
+            cancelled: false,
             update_rx: Some(rx),
             update_info: None,
 

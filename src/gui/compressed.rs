@@ -4,6 +4,19 @@ use crate::gui::{CompApp, State};
 impl CompApp {
     pub fn render_compressed(&mut self, ui: &mut egui::Ui) {
         // self.total_after = 0;
+                    self.poll_compression();
+
+                    let canceling = self.rx.is_some()
+                        && self.cancel_flag
+                            .as_ref()
+                            .map(|flag| flag.load(std::sync::atomic::Ordering::Relaxed))
+                            .unwrap_or(false);
+                    if canceling {
+                        ui.strong("Cancel requested. Current file may finish in the background.");
+                    } else if self.cancelled {
+                        ui.strong("Compression canceled. Completed files are shown.");
+                    }
+
                     let size_after = self.total_after as f64 / 1_048_576.0;
                     let size_before = self.total_before as f64 / 1_048_576.0;
                     let save = size_before - size_after;
@@ -63,11 +76,16 @@ impl CompApp {
                             
                         });
 
-                    if ui.button("Back to menu").clicked() {
+                    if self.rx.is_some() {
+                        ui.ctx().request_repaint();
+                    }
+
+                    if ui.add_enabled(self.rx.is_none(), egui::Button::new("Back to menu")).clicked() {
                         self.state = State::DropFile;
                         self.compressed_file.clear();
                         self.scanned_file.clear();
                         self.selected_file.clear();
+                        self.cancelled = false;
                     }
     }
 }
