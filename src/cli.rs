@@ -9,6 +9,7 @@ use comp_rs::comp::{
     CompError, comp
 };
 
+use rayon::prelude::*;
 use clap::{Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 use indicatif::{ProgressBar, ProgressStyle};
@@ -59,7 +60,6 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
     let selected = selected_file_bulk(files, out_mode, level);
     let progress = ProgressBar::new(selected.len() as u64);
     let mut total_before = 0;
-    let mut total_after = 0;
 
     progress.set_style(
         ProgressStyle::default_bar()
@@ -70,6 +70,9 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
 
     println!("done scanning!");
     println!("===================================================");
+
+
+    
     
     for file in &selected {
         
@@ -85,14 +88,33 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
 
     println!("compressing...");
 
-    for file in selected {
-        progress.set_message(file.path.file_name().unwrap_or_default().to_string_lossy().to_string());
-        let compressed = comp(&file)?;
-        let size_mb: f64 = compressed.size as f64 / 1_048_576.0;
-        total_after += compressed.size;
-        progress.println(format!("{}    {} bytes   {:.2} MB", compressed.path.display(), compressed.size, size_mb));
-        progress.inc(1);
-    }
+    let total_after: u64 = selected.par_iter()
+        .map(|file|{
+            progress.set_message(
+                file.path.file_name().unwrap_or_default().to_string_lossy().to_string(),
+            );
+            let after_size = match comp(file) {
+                Ok(compressed) => {
+                    let size_mb = compressed.size as f64 / 1_048_576.0;
+                    progress.println(format!(
+                        "{}  {} bytes  {:.2} MB",
+                        compressed.path.display(),
+                        compressed.size,
+                        size_mb
+                    ));
+                    compressed.size
+                }
+                Err(e) => {
+                    progress.println(format!("Error {}: {:?}", file.path.display(), e));
+                    0
+                }
+            };
+            progress.inc(1);
+            after_size
+        })
+        .sum();
+
+    
     progress.finish_with_message("done compressing!");
     println!("===================================================");
     let size_after = total_after as f64 / 1_048_576.0;

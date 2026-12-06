@@ -1,5 +1,7 @@
 use eframe::egui::{self};
+use rayon::iter::IntoParallelRefIterator;
 use crate::gui::{CompApp, State};
+use rayon::prelude::*;
 
 use std::sync::mpsc::self;
 use std::thread;
@@ -74,13 +76,10 @@ impl CompApp {
                         self.compressed_file.clear();
 
                         thread::spawn(move || {
-                            for file in files_to_comp {
-                                let result = comp(&file);
-
-                                if tx.send(result).is_err() {
-                                    break;
-                                }
-                            }
+                            files_to_comp.par_iter().for_each_with(tx, |tx, file| {
+                                let result = comp(file);
+                                let _ = tx.send(result);
+                            });
                         });
 
                         self.rx = Some(rx);

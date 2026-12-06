@@ -8,6 +8,7 @@ use crate::{
     scan::TypeFile,
     select::SelectedFile
 };
+use rayon::prelude::*;
 
 /// Struct for storing compressed file
 pub struct CompressedFile {
@@ -51,28 +52,10 @@ impl From<std::io::Error> for CompError {
 
 
 /// Compresses a vector of selected file, and return a `Vec<CompressedFile>`
-pub fn comp_bulk(files: &Vec<SelectedFile>) -> Result<Vec<CompressedFile>, CompError>{
-    let mut compressed_files:  Vec<CompressedFile> = Vec::new();
-    for file in files {
-        let compressed: CompressedFile;
-        match file.file_type {
-            TypeFile::Png => {
-                if file.comprs < 100 {
-                compressed = png_lossless(file)?;
-                } else {
-                    compressed = png_lossy(file)?;
-                }
-            },
-            TypeFile::Jpeg => {
-                compressed = jpeg_lossy(file)?;
-            },
-            TypeFile::Webp => {
-                compressed = webp_lossless(file)?;
-            },
-        }   
-        compressed_files.push(compressed)
-    }
-    Ok(compressed_files)
+pub fn comp_bulk(files: &Vec<SelectedFile>) -> Result<Vec<CompressedFile>, CompError> {
+    files.par_iter()
+        .map(|file| comp(file))
+        .collect()
 }
 
 /// compressed a selected file, and return a CompressedFile
