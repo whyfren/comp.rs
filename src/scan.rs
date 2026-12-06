@@ -1,8 +1,5 @@
-use std::{path::PathBuf};
-use walkdir::{
-    WalkDir,
-    DirEntry,
-};
+use std::path::PathBuf;
+use walkdir::{DirEntry, WalkDir};
 
 /// struct for storing scanned file
 pub struct ScannedFile {
@@ -22,17 +19,19 @@ pub enum TypeFile {
 
 /// Scan only single file path
 pub fn scan_single(path: PathBuf) -> ScannedFile {
-    let mut file: ScannedFile = ScannedFile { path: path.clone(), size: (0), file_type: (TypeFile::Png) };
-        if let Some(file_type) = detect_file_type(&path) {
-            file.size = match path.metadata() {
-                Ok(meta) => {
-                    meta.len()
-                }
-                Err(_e) => 0,
-            };
-            file.file_type = file_type;
-            file.path = path;
-        }
+    let mut file: ScannedFile = ScannedFile {
+        path: path.clone(),
+        size: (0),
+        file_type: (TypeFile::Png),
+    };
+    if let Some(file_type) = detect_file_type(&path) {
+        file.size = match path.metadata() {
+            Ok(meta) => meta.len(),
+            Err(_e) => 0,
+        };
+        file.file_type = file_type;
+        file.path = path;
+    }
     file
 }
 
@@ -46,28 +45,30 @@ pub fn scan(path: PathBuf) -> Vec<ScannedFile> {
         let entry = entry.unwrap();
         if let Some(file_type) = detect_file_type(entry.path()) {
             let size: u64 = match entry.metadata() {
-                Ok(meta) => {
-                    meta.len()
-                }
+                Ok(meta) => meta.len(),
                 Err(_e) => 0,
-            };  
+            };
             let path: PathBuf = entry.into_path();
 
-            let file: ScannedFile = ScannedFile {path, size, file_type};
+            let file: ScannedFile = ScannedFile {
+                path,
+                size,
+                file_type,
+            };
             files.push(file);
-        } 
+        }
     }
     files
 }
 
-
 /// Return wether the file path is hidden or not
 pub fn is_hidden(entry: &DirEntry) -> bool {
-    let is_hidden = entry.depth() > 0 && entry.file_name() 
-         .to_str()
-         .map(|s| s.starts_with("."))
-         .unwrap_or(false);
-
+    let is_hidden = entry.depth() > 0
+        && entry
+            .file_name()
+            .to_str()
+            .map(|s| s.starts_with("."))
+            .unwrap_or(false);
 
     is_hidden
 }
@@ -78,7 +79,7 @@ pub fn detect_file_type(path: &std::path::Path) -> Option<TypeFile> {
     match ext.as_str() {
         "png" => Some(TypeFile::Png),
         "jpg" => Some(TypeFile::Jpeg),
-        "jpeg" => Some (TypeFile::Jpeg),
+        "jpeg" => Some(TypeFile::Jpeg),
         "webp" => Some(TypeFile::Webp),
         _ => None,
     }

@@ -14,13 +14,13 @@ You can check the full image in our [Gallery](docs/GALLERY.md)
 
 ## Features
 ### Recursive folder scan
-Analyze ur folder and found potential file media to compress
+- Analyze ur folder and found potential file media to compress
 
 ### CLI and GUI in one library
-Complete docs in how to use
+- Complete docs in how to use
 
 ### Drag and drop
-You can drag and drop your files
+- You can drag and drop your files
 
 ### Supported Format:
 - Png
@@ -44,22 +44,22 @@ Run the following Cargo command in your project directory:
 ```bash
 cargo add comp-rs
 ```
+
 ### Quick Example
 ```rust
 use comp_rs::scan::scan;
-use comp_rs::select::{selected_file_bulk, OutPath};
+use comp_rs::select::{selected_file_bulk, OutPath, CompMode};
 use comp_rs::comp::comp_bulk;
 
 fn main() {
     let files = scan("./photos".into());
-    let selected = selected_file_bulk(files, OutPath::Beside, 4);
+    let selected = selected_file_bulk(files, OutPath::Beside, 4, CompMode::Default);
     let compressed = comp_bulk(&selected).unwrap();
     println!("Compressed {} files!", compressed.len());
 }
 ```
 ### Library documentation
 You can find our full documentation in [docs.rs/comp-rs/latest](https://docs.rs/comp-rs/latest/comp_rs/)
-
 
 ## How To Use
 ### GUI
@@ -72,9 +72,10 @@ Or click our desktop icon
 ```bash
 comp-rs scan
 ```
-This CLI, will scan root directory and compresses and save the compressed file beside the actual file.
+Scan and compress file in current folder and do default `mode: beside`, `comprs: 2`
 
-More CLI argument are upcomming
+You can check more in [CLI Docs](docs/CLI.md)
+
 
 ## Roadmap
 You can check new feature or upcoming feaure in [PROGRESS.md](docs/PROGRESS.md)
@@ -89,6 +90,7 @@ gh repo fork whyfren/comp.rs --clone
 - Create new branch `feat/<YOUR_FEATURE>` or `docs/<YOUR_CHANGES>`
 - Commit your changes
 - Create pull request to `develop` branch
+
 **Feel Free To Contribute!**
 
 ## License

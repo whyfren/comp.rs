@@ -7,23 +7,18 @@
 //!
 //! ```rust,no_run
 //! use comp_rs::scan::scan;
-//! use comp_rs::select::{selected_file_bulk, OutPath};
+//! use comp_rs::select::{selected_file_bulk, OutPath, CompMode};
 //! use comp_rs::comp::comp_bulk;
 //!
 //! let files = scan("./photos".into());
-//! let selected = selected_file_bulk(files, OutPath::Beside, 4);
+//! let selected = selected_file_bulk(files, OutPath::Beside, 4, CompMode::Default);
 //! let compressed = comp_bulk(&selected).expect("compression failed");
 //! println!("Compressed {} files!", compressed.len());
 //! ```
-//! 
+//!
 
-pub mod scan;
 pub mod comp;
+pub mod scan;
 pub mod select;
 
-
-pub use scan::{
-    scan,
-    ScannedFile
-};
-
+pub use scan::{ScannedFile, scan};

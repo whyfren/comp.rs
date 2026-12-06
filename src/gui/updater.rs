@@ -31,11 +31,10 @@ pub fn check_updates() -> Option<UpdateInfo> {
 
     let current_ver = Version::parse(CURRENT_VERSION).ok()?;
 
-
     if latest_ver > current_ver {
-        Some(UpdateInfo { 
-            latest_version: (latest.tag_name), 
-            download_url: (latest.html_url) 
+        Some(UpdateInfo {
+            latest_version: (latest.tag_name),
+            download_url: (latest.html_url),
         })
     } else {
         None

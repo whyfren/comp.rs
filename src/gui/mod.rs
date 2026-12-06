@@ -1,6 +1,6 @@
-use comp_rs::select::{OutPath, SelectedFile};
+use comp_rs::select::{CompMode, OutPath, SelectedFile};
 // use eframe::egui::util::undoer;
-use eframe::{egui};
+use eframe::egui;
 
 use comp_rs::comp::{CompError, CompressedFile};
 use comp_rs::{self, ScannedFile};
@@ -10,40 +10,47 @@ use std::thread;
 
 use updater::UpdateInfo;
 
-
 // use crate::gui::State::Compressed;
 mod header;
 mod sidebar;
 
+mod compressed;
+mod compressing;
 mod drop_file;
 mod preview;
 mod select;
-mod compressing;
-mod compressed;
 mod updater;
 
 #[derive(Default)]
 pub enum State {
     #[default]
-    DropFile, 
+    DropFile,
     Select,
     Preview,
     Compressing,
     Compressed,
 }
 
+pub struct Color {
+    pub rust: egui::Color32,
+    pub neon: egui::Color32,
+    pub primary: egui::Color32,
+    pub secondary: egui::Color32,
+}
 
 pub struct CompApp {
     state: State,
     // ui: ui,?
     folder_path: String,
     scanned_file: Vec<(ScannedFile, bool)>,
+    preview_file: Vec<ScannedFile>,
     selected_file: Vec<SelectedFile>,
     compressed_file: Vec<CompressedFile>,
     total_file: usize,
     total_before: u64,
     total_after: u64,
     out_mode: OutPath,
+    comp_mode: CompMode,
     comprs: u8,
     rx: Option<Receiver<Result<CompressedFile, CompError>>>,
     update_rx: Option<Receiver<Option<UpdateInfo>>>,
@@ -51,6 +58,7 @@ pub struct CompApp {
 
     columns: usize,
     card_width: f32,
+    color: Color,
 }
 
 impl eframe::App for CompApp {
@@ -58,7 +66,6 @@ impl eframe::App for CompApp {
         egui::CentralPanel::default().show(ui, |ui| {
             self.render_header(ui);
             self.render_side_bar(ui);
-
 
             let min_card_width = 200.0;
             let spacing = 20.0;
@@ -69,7 +76,7 @@ impl eframe::App for CompApp {
                 .max(1.0) as usize;
 
             let total_spacing = spacing * (self.columns.saturating_sub(1) as f32);
-            self.card_width = (available - total_spacing ) / self.columns as f32;
+            self.card_width = (available - total_spacing) / self.columns as f32;
 
             match self.state {
                 State::DropFile => {
@@ -88,7 +95,6 @@ impl eframe::App for CompApp {
                     self.render_compressed(ui);
                 }
             }
-            
         });
     }
 }
@@ -96,7 +102,7 @@ impl eframe::App for CompApp {
 impl Default for CompApp {
     fn default() -> Self {
         let (tx, rx) = mpsc::channel();
-        thread::spawn(move|| {
+        thread::spawn(move || {
             let info = updater::check_updates();
             let _ = tx.send(info);
         });
@@ -105,12 +111,14 @@ impl Default for CompApp {
             state: State::DropFile,
             folder_path: ".".to_string(),
             scanned_file: Vec::new(),
+            preview_file: Vec::new(),
             selected_file: Vec::new(),
             compressed_file: Vec::new(),
             total_file: 0,
             total_after: 0,
             total_before: 0,
             out_mode: OutPath::Folder,
+            comp_mode: CompMode::Default,
             comprs: 4,
             rx: None,
             update_rx: Some(rx),
@@ -118,18 +126,37 @@ impl Default for CompApp {
 
             card_width: 0.0,
             columns: 0,
+            color: Color::default(),
+        }
+    }
+}
+
+impl Default for Color {
+    fn default() -> Self {
+        Self {
+            rust: egui::Color32::from_rgb(254, 117, 31),
+            neon: egui::Color32::from_rgb(196, 255, 1),
+            primary: egui::Color32::from_rgb(21, 22, 28),
+            secondary: egui::Color32::from_rgb(33, 36, 42),
         }
     }
 }
 
 pub fn gui_run() {
-    let options = eframe::NativeOptions::default();
-        let _ = eframe::run_native(
-            "comp-rs",
-            options,
-            Box::new(|cc| {
-                egui_extras::install_image_loaders(&cc.egui_ctx);
-                Ok(Box::new(CompApp::default()))
-            }),
-        );
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../comp-rs.png"))
+        .expect("Failed to load icon");
+
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default().with_icon(icon),
+        ..Default::default()
+    };
+
+    let _ = eframe::run_native(
+        "comp-rs",
+        options,
+        Box::new(|cc| {
+            egui_extras::install_image_loaders(&cc.egui_ctx);
+            Ok(Box::new(CompApp::default()))
+        }),
+    );
 }

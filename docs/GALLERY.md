@@ -1,6 +1,5 @@
 # Comp.rs Screenshoot Gallery 
-This is Version 0.3.1
-
+This is Version 0.4.0
 ## Main Menu
 ![Main Menu](ScreenShoot/MainMenu.png)
 
@@ -12,7 +11,7 @@ This is Version 0.3.1
 
 ## Compressing
 ![Compressing](ScreenShoot/Compressing.png)
-![More Compressing](ScreenShoot/Compresing_Progress.png)
+![More Compressing](ScreenShoot/Compressing_Progress.png)
 
 ## Compressed
 ![Compressed](ScreenShoot/CompressedFile.png)
