@@ -1,4 +1,4 @@
-use comp_rs::select::{OutPath, SelectedFile};
+use comp_rs::select::{OutPath, SelectedFile, CompMode};
 // use eframe::egui::util::undoer;
 use eframe::{egui};
 
@@ -33,6 +33,8 @@ pub enum State {
 }
 
 
+
+
 pub struct CompApp {
     state: State,
     // ui: ui,?
@@ -44,6 +46,7 @@ pub struct CompApp {
     total_before: u64,
     total_after: u64,
     out_mode: OutPath,
+    comp_mode: CompMode,
     comprs: u8,
     rx: Option<Receiver<Result<CompressedFile, CompError>>>,
     update_rx: Option<Receiver<Option<UpdateInfo>>>,
@@ -111,6 +114,7 @@ impl Default for CompApp {
             total_after: 0,
             total_before: 0,
             out_mode: OutPath::Folder,
+            comp_mode: CompMode::Default,
             comprs: 4,
             rx: None,
             update_rx: Some(rx),

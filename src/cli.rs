@@ -4,6 +4,7 @@ use comp_rs::scan::{
 use comp_rs::select::{
     selected_file_bulk,
     OutPath,
+    CompMode
 };
 use comp_rs::comp::{
     CompError, comp
@@ -57,7 +58,7 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
     };
 
     let files = scan(path);
-    let selected = selected_file_bulk(files, out_mode, level);
+    let selected = selected_file_bulk(files, out_mode, level, CompMode::Default);
     let progress = ProgressBar::new(selected.len() as u64);
     let mut total_before = 0;
 

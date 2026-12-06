@@ -20,7 +20,7 @@ impl CompApp {
             .default_size(40.0)
             .show(ui, |ui|{
                 ui.with_layout(egui::Layout::top_down_justified(egui::Align::Center), |ui|{
-                    ui.heading("comp-rs Image Compressor");
+                    ui.heading("comp.rs Image Compressor");
                     if let Some(info) = &self.update_info {
                         ui.hyperlink_to(format!("Update {} available", info.latest_version), &info.download_url);
                     }

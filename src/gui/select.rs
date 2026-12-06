@@ -60,8 +60,7 @@ impl CompApp {
                     if ui.button("Next").clicked() {
                         for (file, is_checked) in &self.scanned_file {
                             if *is_checked {
-                                let selected: SelectedFile = selected_file(&file, self.out_mode, self.comprs);
-
+                                let selected: SelectedFile = selected_file(&file, self.out_mode, self.comprs, self.comp_mode.clone());
                                 self.selected_file.push(selected);
                             }
                             

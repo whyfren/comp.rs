@@ -6,7 +6,7 @@ use oxipng::{optimize,
 use std::path::PathBuf;
 use crate::{
     scan::TypeFile,
-    select::SelectedFile
+    select::{SelectedFile, CompMode}
 };
 use rayon::prelude::*;
 
@@ -61,22 +61,32 @@ pub fn comp_bulk(files: &Vec<SelectedFile>) -> Result<Vec<CompressedFile>, CompE
 /// compressed a selected file, and return a CompressedFile
 pub fn comp(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     let compressed: CompressedFile;
-    match file.file_type {
-        TypeFile::Png => {
-            if file.comprs < 100 {
-            compressed = png_lossless(file)?;
-            } else {
-                compressed = png_lossy(file)?;
+    match file.mode {
+            CompMode::AllToJpeg => {
+                compressed = jpeg_lossy(file)?;
             }
-        },
-        TypeFile::Jpeg => {
-            compressed = jpeg_lossy(file)?;
-        },
-        TypeFile::Webp => {
-            compressed = webp_lossless(file)?;
-        },
-    }
-
+            CompMode::AllToWebp => {
+                compressed = webp_lossless(file)?;
+            }
+            CompMode::Default => {
+                match file.file_type {
+                    TypeFile::Png => {
+                        if file.comprs < 100 {
+                        compressed = png_lossless(file)?;
+                        } else {
+                            compressed = png_lossy(file)?;
+                        }
+                    },
+                    TypeFile::Jpeg => {
+                        compressed = jpeg_lossy(file)?;
+                    },
+                    TypeFile::Webp => {
+                        compressed = webp_lossless(file)?;
+                    },
+                }
+            }
+        }
+    
     Ok(compressed)
 }
 
@@ -115,8 +125,8 @@ fn jpeg_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError>{
     let mut out_file = std::fs::File::create(&file.out_path)?;
     let quality = 100 - (file.comprs * 10);
     let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out_file, quality);
-
-    img.write_with_encoder(encoder)?;
+    
+    img.to_rgb8().write_with_encoder(encoder)?;
 
     let after = std::fs::metadata(&file.out_path)?.len();
     let compressed: CompressedFile = CompressedFile { path: (file.out_path.clone()), size: (after), file_type: (TypeFile::Jpeg) };
