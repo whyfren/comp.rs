@@ -44,6 +44,7 @@ Run the following Cargo command in your project directory:
 ```bash
 cargo add comp-rs
 ```
+
 ### Quick Example
 ```rust
 use comp_rs::scan::scan;
@@ -71,6 +72,17 @@ Or click our desktop icon
 ```bash
 comp-rs scan
 ```
+
+```bash
+cargo run -- --help
+```
+```bash
+cargo run -- scan --help
+
+```bash
+cargo run -- scan ./folder_tes -m replace -l 4
+```
+
 This CLI, will scan root directory and compresses and save the compressed file beside the actual file.
 
 More CLI argument are upcomming

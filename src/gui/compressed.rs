@@ -7,11 +7,10 @@ impl CompApp {
                     let size_after = self.total_after as f64 / 1_048_576.0;
                     let size_before = self.total_before as f64 / 1_048_576.0;
                     let save = size_before - size_after;
-                    
 
-                    ui.label(format!("before: {:.2}MB", size_before));
-                    ui.label(format!("after: {:.2}MB", size_after));
-                    ui.label(format!("save {:.2}MB memory", save));
+                    ui.label(format!("Before: {:.2}MB", size_before));
+                    ui.label(format!("After: {:.2}MB", size_after));
+                    ui.label(format!("Save {:.2}MB memory", save));
 
                     egui::scroll_area::ScrollArea::vertical()
                         .max_height(ui.available_height() - 50.0)

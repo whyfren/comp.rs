@@ -1,49 +1,84 @@
-// use image::{
-    // open,
-    // ImageReader,
-    // ImageResult,
-    // DynamicImage,
-    // ImageDecoder,
-
-// };
-// use oxipng::{optimize, 
-//     InFile, 
-//     Options, 
-//     OutFile
-// };
-// use std::io::Cursor;
-
-// use std::path::PathBuf;
-// use walkdir::{WalkDir, DirEntry};
-
 use comp_rs::scan::{
-    scan,
-    // ScannedFile
+    scan
 };
-
 use comp_rs::select::{
     selected_file_bulk,
     OutPath,
 };
-
 use comp_rs::comp::{
     CompError, comp
 };
 
-pub fn cli_run() -> Result<(), CompError> {
-    println!("scanning...");
+use clap::{Parser, Subcommand, ValueEnum};
+use std::path::PathBuf;
+use indicatif::{ProgressBar, ProgressStyle};
 
-    let files = scan(".".into());
-    let selected = selected_file_bulk(files, OutPath::Beside, 2);
+#[derive(Parser)]
+#[command(name = "comp.rs", version, about = "Fast image directory scanner and compressor")]
+pub struct Cli {
+    #[command(subcommand)]
+    pub command: Option<Commands>
+}
+
+
+#[derive(Subcommand)]
+pub enum Commands {
+    /// Scan a folder and compress all supported images
+    Scan {
+        /// Target folder path to scan
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Output mode: beside, folder, or replace
+        #[arg(short, long, value_enum, default_value_t = CliOutMode::Beside)]
+        mode: CliOutMode,
+
+        /// Compression level (0-6)
+        #[arg(short, long, default_value_t = 2, value_parser = clap::value_parser!(u8).range(0..=6))]
+        level: u8,
+    }
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+pub enum CliOutMode {
+    Beside,
+    Folder,
+    Replace,
+}
+
+pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompError> {
+    println!("scanning...");
+    let out_mode =  match mode {
+        CliOutMode::Beside => OutPath::Beside,
+        CliOutMode::Folder => OutPath::Folder,
+        CliOutMode::Replace => OutPath::Replace,
+
+    };
+
+    let files = scan(path);
+    let selected = selected_file_bulk(files, out_mode, level);
+    let progress = ProgressBar::new(selected.len() as u64);
+    let mut total_before = 0;
+    let mut total_after = 0;
+
+    progress.set_style(
+        ProgressStyle::default_bar()
+            .template("[{elapsed_precise}] [{bar:40.cyan/blue}] {pos}/{len} ({msg})")
+            .unwrap()
+            .progress_chars("#>-")
+    );
 
     println!("done scanning!");
     println!("===================================================");
-
+    
     for file in &selected {
+        
         print!("{}  ", file.path.display());
         print!("{} bytes    ", file.size);
         let size_mb: f64 = file.size as f64 / 1_048_576.0;
         println!("{:.2} MB", size_mb);
+
+        total_before += file.size
     }
 
     println!("");
@@ -51,17 +86,21 @@ pub fn cli_run() -> Result<(), CompError> {
     println!("compressing...");
 
     for file in selected {
+        progress.set_message(file.path.file_name().unwrap_or_default().to_string_lossy().to_string());
         let compressed = comp(&file)?;
-        print!("{}  ", compressed.path.display());
-        print!("{} bytes    ", compressed.size);
         let size_mb: f64 = compressed.size as f64 / 1_048_576.0;
-        println!("{:.2} MB", size_mb);
+        total_after += compressed.size;
+        progress.println(format!("{}    {} bytes   {:.2} MB", compressed.path.display(), compressed.size, size_mb));
+        progress.inc(1);
     }
-
-
-    println!("done compressing!");
+    progress.finish_with_message("done compressing!");
+    println!("===================================================");
+    let save = size_before - size_after;
+                    
+    println!(format!("Before: {:.2}MB", size_before));
+    println!(format!("After: {:.2}MB", size_after));
+    println!(format!("Save {:.2}MB Memory", save));
 
     println!("===================================================");
-
     Ok(())
 }
