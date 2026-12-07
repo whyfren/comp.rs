@@ -79,10 +79,10 @@ pub fn selected_file(
     }
     match mode {
         CompMode::AllToJpeg => {
-            out.set_extension("webp");
+            out.set_extension("jpg");
         }
         CompMode::AllToWebp => {
-            out.set_extension("jpg");
+            out.set_extension("webp");
         }
         CompMode::Default => {}
     }

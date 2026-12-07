@@ -95,10 +95,27 @@ fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
         std::fs::create_dir_all(parent)?;
     };
     let options = Options::from_preset(file.comprs);
-    let (_before, after) = optimize(&input, &output, &options)?;
+
+    let size = if file.resize != ResizeOption::None {
+        let img = image::ImageReader::open(&file.path)?.decode()?;
+        let resized = apply_resize(img, file.resize);
+
+        let mut buffer: Vec<u8> = Vec::new();
+        let encoder = image::codecs::png::PngEncoder::new(&mut buffer);
+        resized.write_with_encoder(encoder)?;
+        let optimized = oxipng::optimize_from_memory(&buffer, &options)?;
+        
+
+        std::fs::write(&file.out_path, &optimized)?;
+        optimized.len() as u64
+    } else {
+        let (_before, after) = optimize(&input, &output, &options)?;
+        after as u64
+    };
+
     let compressed: CompressedFile = CompressedFile {
         path: (file.out_path.clone()),
-        size: (after as u64),
+        size: (size),
         file_type: (TypeFile::Png),
     };
     Ok(compressed)
@@ -115,12 +132,16 @@ fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
 
     let size = if file.resize != ResizeOption::None {
         let img = image::ImageReader::open(&file.path)?.decode()?;
-        let mut buffer: Vec<u8> = Vec::new();
         let resized = apply_resize(img, file.resize);
-        buffer = oxipng::optimize_from_memory(&buffer, &options)?;
+
+        let mut buffer: Vec<u8> = Vec::new();
         let encoder = image::codecs::png::PngEncoder::new(&mut buffer);
         resized.write_with_encoder(encoder)?;
-        buffer.len() as u64
+        let optimized = oxipng::optimize_from_memory(&buffer, &options)?;
+        
+
+        std::fs::write(&file.out_path, &optimized)?;
+        optimized.len() as u64
     } else {
         let (_before, after) = optimize(&input, &output, &options)?;
         after as u64
@@ -151,7 +172,7 @@ fn jpeg_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     let resized = apply_resize(img, file.resize);
     resized.to_rgb8().write_with_encoder(encoder)?;
 
-    let final_size = if file.mode == CompMode::Default && (buffer.len() as u64) >= file.size {
+    let final_size = if file.mode == CompMode::Default && (buffer.len() as u64) >= file.size && file.resize == ResizeOption::None {
         if file.path != file.out_path {
             std::fs::copy(&file.path, &file.out_path)?;
         }
@@ -182,7 +203,7 @@ fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     let resized = apply_resize(img, file.resize);
     resized.write_with_encoder(encoder)?;
 
-    let final_size = if file.mode == CompMode::Default && (buffer.len() as u64) >= file.size {
+    let final_size = if file.mode == CompMode::Default && (buffer.len() as u64) >= file.size && file.resize == ResizeOption::None {
         if file.path != file.out_path {
             std::fs::copy(&file.path, &file.out_path)?;
         }
@@ -208,7 +229,7 @@ fn apply_resize(img: DynamicImage, resize: ResizeOption) -> DynamicImage {
             img.resize(new_w, new_h, FilterType::Lanczos3)
         }
         ResizeOption::MaxDimension(max_w, max_h) => {
-            if img.width() > max_w || img.height() > max_w {
+            if img.width() > max_w || img.height() > max_h {
                 img.resize(max_w, max_h, FilterType::Lanczos3)
             } else {img}
         }
