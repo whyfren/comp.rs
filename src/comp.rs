@@ -14,6 +14,7 @@ pub struct CompressedFile {
     pub file_type: TypeFile,
 }
 
+/// Enum for resizing image size
 #[derive(PartialEq, Clone, Copy, Default)]
 pub enum ResizeOption {
     #[default]
@@ -83,7 +84,6 @@ pub fn comp(file: &SelectedFile) -> Result<CompressedFile, CompError> {
             }
         },
     }
-
     Ok(compressed)
 }
 
@@ -220,7 +220,8 @@ fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     Ok(compressed)
 }
 
-fn apply_resize(img: DynamicImage, resize: ResizeOption) -> DynamicImage {
+/// Helper for resizing image
+pub fn apply_resize(img: DynamicImage, resize: ResizeOption) -> DynamicImage {
      match resize {
         ResizeOption::None => {img}
         Percentage(percentage) => {
