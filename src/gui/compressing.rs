@@ -1,6 +1,7 @@
 use crate::gui::{CompApp, State};
 use eframe::egui::{self};
 
+use std::sync::atomic::Ordering;
 use std::sync::mpsc;
 
 impl CompApp {
@@ -21,6 +22,12 @@ impl CompApp {
 
         ui.add(egui::ProgressBar::new(progress).show_percentage());
 
+        if self.cancel.load(Ordering::Relaxed) {
+            ui.label("Cancelling, waiting for files in progress...");
+        } else if ui.button("Cancel").clicked() {
+            self.cancel.store(true, Ordering::Relaxed);
+        }
+
         egui::ScrollArea::vertical().show(ui, |ui| {
             for file in &self.compressed_file {
                 let size_mb = file.size as f64 / 1_048_576.0;
@@ -30,11 +37,14 @@ impl CompApp {
 
         if let Some(rx) = &self.rx {
             match rx.try_recv() {
-                Ok(Ok(compressed)) => {
-                    self.total_after += compressed.size.clone();
+                Ok((before, Ok(compressed))) => {
+                    self.total_before += before;
+                    self.total_after += compressed.size;
                     self.compressed_file.push(compressed);
                 }
-                Ok(Err(err)) => {
+                Ok((before, Err(err))) => {
+                    self.total_before += before;
+                    self.total_after += before;
                     println!("Error Compressing: {:?}", err);
                 }
                 Err(mpsc::TryRecvError::Empty) => {}

@@ -10,6 +10,9 @@ use std::thread;
 
 use updater::UpdateInfo;
 
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+
 // use crate::gui::State::Compressed;
 mod header;
 mod sidebar;
@@ -52,9 +55,10 @@ pub struct CompApp {
     out_mode: OutPath,
     comp_mode: CompMode,
     comprs: u8,
-    rx: Option<Receiver<Result<CompressedFile, CompError>>>,
+    rx: Option<Receiver<(u64, Result<CompressedFile, CompError>)>>,
     update_rx: Option<Receiver<Option<UpdateInfo>>>,
     update_info: Option<UpdateInfo>,
+    cancel: Arc<AtomicBool>,
 
     columns: usize,
     card_width: f32,
@@ -123,6 +127,7 @@ impl Default for CompApp {
             rx: None,
             update_rx: Some(rx),
             update_info: None,
+            cancel: Arc::new(AtomicBool::new(false)),
 
             card_width: 0.0,
             columns: 0,

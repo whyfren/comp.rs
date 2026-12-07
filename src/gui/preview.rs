@@ -4,6 +4,8 @@ use rayon::iter::IntoParallelRefIterator;
 use rayon::prelude::*;
 
 use comp_rs::comp::comp;
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::sync::mpsc;
 use std::thread;
 
@@ -81,19 +83,23 @@ impl CompApp {
                             self.comp_mode.clone(),
                         );
                         self.selected_file.push(selected);
-                        self.total_before += file.size
                     }
 
-                    self.total_file = self.selected_file.len().clone();
+                    self.total_file = self.selected_file.len();
 
                     let (tx, rx) = mpsc::channel();
                     let files_to_comp = std::mem::take(&mut self.selected_file);
                     self.compressed_file.clear();
 
+                    self.cancel.store(false, Ordering::Relaxed);
+                    let cancel = Arc::clone(&self.cancel);
+
                     thread::spawn(move || {
                         files_to_comp.par_iter().for_each_with(tx, |tx, file| {
-                            let result = comp(file);
-                            let _ = tx.send(result);
+                            if cancel.load(Ordering::Relaxed) {
+                                return;
+                            }
+                            let _ = tx.send((file.size, comp(file)));
                         });
                     });
 

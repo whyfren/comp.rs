@@ -1,5 +1,6 @@
 use crate::gui::{CompApp, State};
 use eframe::egui::{self};
+use std::sync::atomic::Ordering;
 
 impl CompApp {
     pub fn render_compressed(&mut self, ui: &mut egui::Ui) {
@@ -11,6 +12,20 @@ impl CompApp {
         ui.label(format!("Before: {:.2}MB", size_before));
         ui.label(format!("After: {:.2}MB", size_after));
         ui.label(format!("Save {:.2}MB memory", save));
+        let status = if self.cancel.load(Ordering::Relaxed) {
+            format!(
+                "Cancelled: {} of {} files compressed",
+                self.compressed_file.len(),
+                self.total_file
+            )
+        } else {
+            format!(
+                "{} of {} files compressed",
+                self.compressed_file.len(),
+                self.total_file
+            )
+        };
+        ui.label(status);
 
         egui::scroll_area::ScrollArea::vertical()
             .max_height(ui.available_height() - 50.0)
@@ -57,12 +72,14 @@ impl CompApp {
                     });
             });
 
-        if ui.button("Back to menu").clicked() {
-            self.state = State::DropFile;
-            self.compressed_file.clear();
-            self.scanned_file.clear();
-            self.selected_file.clear();
-            self.preview_file.clear();
-        }
+        ui.horizontal(|ui| {
+            if ui.button("Back to menu").clicked() {
+                self.state = State::DropFile;
+                self.compressed_file.clear();
+                self.scanned_file.clear();
+                self.selected_file.clear();
+                self.preview_file.clear();
+            }
+        });
     }
 }
