@@ -112,12 +112,26 @@ fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
         std::fs::create_dir_all(parent)?;
     };
     let options = Options::from_preset(file.comprs);
-    let img = image::ImageReader::open(&file.path)?.decode()?;
 
-    let (_before, after) = optimize(&input, &output, &options)?;
+    let size = if file.resize != ResizeOption::None {
+        let img = image::ImageReader::open(&file.path)?.decode()?;
+        let mut buffer: Vec<u8> = Vec::new();
+        let resized = apply_resize(img, file.resize);
+        buffer = oxipng::optimize_from_memory(&buffer, &options)?;
+        let encoder = image::codecs::png::PngEncoder::new(&mut buffer);
+        resized.write_with_encoder(encoder)?;
+        buffer.len() as u64
+    } else {
+        let (_before, after) = optimize(&input, &output, &options)?;
+        after as u64
+    };
+
+    
+
+    
     let compressed: CompressedFile = CompressedFile {
         path: (file.out_path.clone()),
-        size: (after as u64),
+        size: (size),
         file_type: (TypeFile::Png),
     };
     Ok(compressed)
