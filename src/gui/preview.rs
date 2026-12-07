@@ -3,9 +3,9 @@ use eframe::egui::{self};
 use rayon::iter::IntoParallelRefIterator;
 use rayon::prelude::*;
 
-use comp_rs::comp::comp;
-use std::sync::Arc;
+use comp_rs::comp::{comp, ResizeOption};
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 use std::sync::mpsc;
 use std::thread;
 
@@ -81,6 +81,7 @@ impl CompApp {
                             self.out_mode,
                             self.comprs,
                             self.comp_mode.clone(),
+                            ResizeOption::None,
                         );
                         self.selected_file.push(selected);
                     }

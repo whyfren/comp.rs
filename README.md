@@ -78,7 +78,7 @@ You can check more in [CLI Docs](docs/CLI.md)
 
 
 ## Roadmap
-You can check new feature or upcoming feaure in [PROGRESS.md](docs/PROGRESS.md)
+You can check new feature or upcoming feature in [PROGRESS.md](docs/PROGRESS.md)
 
 
 ## How to contribute
