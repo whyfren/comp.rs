@@ -1,7 +1,8 @@
 use crate::{
-    scan::TypeFile,
-    select::{CompMode, SelectedFile},
+    comp::ResizeOption::Percentage, scan::TypeFile, select::{CompMode, SelectedFile},
 };
+use image::{DynamicImage};
+use image::imageops::FilterType;
 use oxipng::{InFile, Options, OutFile, optimize};
 use rayon::prelude::*;
 use std::path::PathBuf;
@@ -11,6 +12,14 @@ pub struct CompressedFile {
     pub path: PathBuf,
     pub size: u64,
     pub file_type: TypeFile,
+}
+
+#[derive(PartialEq, Clone, Copy, Default)]
+pub enum ResizeOption {
+    #[default]
+    None,
+    Percentage(u8),
+    MaxDimension(u32, u32),
 }
 
 /// Error handler
@@ -103,6 +112,8 @@ fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
         std::fs::create_dir_all(parent)?;
     };
     let options = Options::from_preset(file.comprs);
+    let img = image::ImageReader::open(&file.path)?.decode()?;
+
     let (_before, after) = optimize(&input, &output, &options)?;
     let compressed: CompressedFile = CompressedFile {
         path: (file.out_path.clone()),
@@ -123,7 +134,8 @@ fn jpeg_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     let quality = 100 - (file.comprs * 10);
     let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buffer, quality);
 
-    img.to_rgb8().write_with_encoder(encoder)?;
+    let resized = apply_resize(img, file.resize);
+    resized.to_rgb8().write_with_encoder(encoder)?;
 
     let final_size = if file.mode == CompMode::Default && (buffer.len() as u64) >= file.size {
         if file.path != file.out_path {
@@ -153,7 +165,8 @@ fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
 
     let encoder = image::codecs::webp::WebPEncoder::new_lossless(&mut buffer);
 
-    img.write_with_encoder(encoder)?;
+    let resized = apply_resize(img, file.resize);
+    resized.write_with_encoder(encoder)?;
 
     let final_size = if file.mode == CompMode::Default && (buffer.len() as u64) >= file.size {
         if file.path != file.out_path {
@@ -170,4 +183,20 @@ fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
         file_type: (TypeFile::Webp),
     };
     Ok(compressed)
+}
+
+fn apply_resize(img: DynamicImage, resize: ResizeOption) -> DynamicImage {
+     match resize {
+        ResizeOption::None => {img}
+        Percentage(percentage) => {
+            let new_w = (img.width() as f32 * (percentage as f32 * 100.0)) as u32;
+            let new_h = (img.height() as f32 * (percentage as f32 * 100.0)) as u32;
+            img.resize(new_w, new_h, FilterType::Lanczos3)
+        }
+        ResizeOption::MaxDimension(max_w, max_h) => {
+            if img.width() > max_w || img.height() > max_w {
+                img.resize(max_w, max_h, FilterType::Lanczos3)
+            } else {img}
+        }
+     }
 }
