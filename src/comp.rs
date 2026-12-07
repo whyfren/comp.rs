@@ -203,8 +203,8 @@ fn apply_resize(img: DynamicImage, resize: ResizeOption) -> DynamicImage {
      match resize {
         ResizeOption::None => {img}
         Percentage(percentage) => {
-            let new_w = (img.width() as f32 * (percentage as f32 * 100.0)) as u32;
-            let new_h = (img.height() as f32 * (percentage as f32 * 100.0)) as u32;
+            let new_w = ((img.width() as f32 * (percentage as f32 / 100.0)) as u32).max(1);
+            let new_h = ((img.height() as f32 * (percentage as f32 / 100.0)) as u32).max(1);
             img.resize(new_w, new_h, FilterType::Lanczos3)
         }
         ResizeOption::MaxDimension(max_w, max_h) => {
