@@ -11,6 +11,7 @@ use std::path::PathBuf;
 
 /// Struct for storing compressed file
 pub struct CompressedFile {
+    pub orig_path: PathBuf,
     pub path: PathBuf,
     pub size: u64,
     pub file_type: TypeFile,
@@ -115,6 +116,7 @@ fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     };
 
     let compressed: CompressedFile = CompressedFile {
+        orig_path: (file.path.clone()),
         path: (file.out_path.clone()),
         size: (size),
         file_type: (TypeFile::Png),
@@ -148,6 +150,7 @@ fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     };
 
     let compressed: CompressedFile = CompressedFile {
+        orig_path: (file.path.clone()),
         path: (file.out_path.clone()),
         size: (size),
         file_type: (TypeFile::Png),
@@ -183,6 +186,7 @@ fn jpeg_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     };
 
     let compressed: CompressedFile = CompressedFile {
+        orig_path: (file.path.clone()),
         path: (file.out_path.clone()),
         size: (final_size),
         file_type: (TypeFile::Jpeg),
@@ -216,6 +220,7 @@ fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
         buffer.len() as u64
     };
     let compressed: CompressedFile = CompressedFile {
+        orig_path: (file.path.clone()),
         path: (file.out_path.clone()),
         size: (final_size),
         file_type: (TypeFile::Webp),
