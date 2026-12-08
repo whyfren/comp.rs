@@ -10,7 +10,7 @@ pub fn render_single_card(
     size: u64,
     card_width: f32,
     color: &Color,
-    thumbnails: HashMap<PathBuf, TextureHandle>,
+    thumbnails: &HashMap<PathBuf, TextureHandle>,
     is_selected: Option<bool>,
 ) -> egui::Response {
     let (bg, stroke) = match is_selected {
@@ -53,7 +53,7 @@ pub fn render_single_card(
                             .maintain_aspect_ratio(true),
                     );
                 } else {
-                    ui.spinner();
+                    ui.add_sized(egui::vec2(card_width - 20.0, 120.0), egui::Spinner::new());
                 }
 
                 ui.add(

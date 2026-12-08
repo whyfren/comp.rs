@@ -27,6 +27,7 @@ impl CompApp {
                 }
             }
             if !self.scanned_file.is_empty() {
+                self.thumbnail_load();
                 self.state = State::Select;
             }
         }
@@ -57,34 +58,35 @@ impl CompApp {
                             .map(|file| (file, true))
                             .collect();
                         self.state = State::Select;
-                        let (tx, rx) = mpsc::channel();
 
-                        let paths: Vec<PathBuf> = self
-                            .scanned_file
-                            .iter()
-                            .map(|(f, _)| f.path.clone())
-                            .collect();
-
-                        thread::spawn(move || {
-                            paths.par_iter().for_each_with(tx, |tx, _| {
-                                if let Ok(reader) = image::ImageReader::open(&path) {
-                                    if let Ok(img) = reader.decode() {
-                                        let thumb = img.thumbnail(200, 120).to_rgba8();
-                                        let size =
-                                            [thumb.width() as usize, thumb.height() as usize];
-                                        let color_img = egui::ColorImage::from_rgba_unmultiplied(
-                                            size,
-                                            thumb.as_raw(),
-                                        );
-                                        let _ = tx.send((path.clone(), color_img));
-                                    }
-                                }
-                            });
-                        });
-                        self.thumbnail_rx = Some(rx);
+                        self.thumbnail_load();
                     }
                 };
             });
         });
+    }
+
+    pub fn thumbnail_load(&mut self) {
+        let (tx, rx) = mpsc::channel();
+        let paths: Vec<PathBuf> = self
+            .scanned_file
+            .iter()
+            .map(|(f, _)| f.path.clone())
+            .collect();
+
+        thread::spawn(move || {
+            paths.par_iter().for_each_with(tx, |tx, file_path| {
+                if let Ok(reader) = image::ImageReader::open(file_path) {
+                    if let Ok(img) = reader.decode() {
+                        let thumb = img.thumbnail(200, 120).to_rgba8();
+                        let size = [thumb.width() as usize, thumb.height() as usize];
+                        let color_img =
+                            egui::ColorImage::from_rgba_unmultiplied(size, thumb.as_raw());
+                        let _ = tx.send((file_path.clone(), color_img));
+                    }
+                }
+            });
+        });
+        self.thumbnail_rx = Some(rx);
     }
 }

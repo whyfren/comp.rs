@@ -92,6 +92,7 @@ impl eframe::App for CompApp {
                     }
                 }
             }
+            ui.ctx().request_repaint();
         }
 
         egui::CentralPanel::default().show(ui, |ui| {
