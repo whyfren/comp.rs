@@ -84,8 +84,6 @@ pub fn is_compressed(entry: &DirEntry) -> bool {
     is_compressed
 }
 
-
-
 /// detect filetype, return none if the file not have supported format
 pub fn detect_file_type(path: &std::path::Path) -> Option<TypeFile> {
     let ext = path.extension()?.to_str()?.to_ascii_lowercase();

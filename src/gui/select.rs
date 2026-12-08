@@ -16,6 +16,7 @@ impl CompApp {
                                 file.size,
                                 self.card_width,
                                 &self.color,
+                                self.thumbnails.clone(),
                                 Some(*is_checked),
                             )
                             .interact(egui::Sense::click())

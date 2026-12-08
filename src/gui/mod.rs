@@ -8,6 +8,12 @@ use comp_rs::{self, ScannedFile};
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
+use std::collections::HashMap;
+
+use egui::TextureHandle;
+
+use std::path::PathBuf;
+
 use updater::UpdateInfo;
 
 // use crate::gui::State::Compressed;
@@ -55,15 +61,39 @@ pub struct CompApp {
     comprs: u8,
     rx: Option<Receiver<Result<CompressedFile, CompError>>>,
     update_rx: Option<Receiver<Option<UpdateInfo>>>,
+    thumbnail_rx: Option<Receiver<(PathBuf, egui::ColorImage)>>,
     update_info: Option<UpdateInfo>,
 
     columns: usize,
     card_width: f32,
     color: Color,
+    thumbnails: HashMap<PathBuf, TextureHandle>,
 }
 
 impl eframe::App for CompApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        if let Some(rx) = &self.thumbnail_rx {
+            for _ in 0..=4 {
+                match rx.try_recv() {
+                    Ok((path, color_img)) => {
+                        let texture = ui.ctx().load_texture(
+                            path.to_string_lossy(),
+                            color_img,
+                            egui::TextureOptions::LINEAR,
+                        );
+                        self.thumbnails.insert(path, texture);
+                    }
+                    Err(mpsc::TryRecvError::Empty) => {
+                        break;
+                    }
+                    Err(mpsc::TryRecvError::Disconnected) => {
+                        self.thumbnail_rx = None;
+                        break;
+                    }
+                }
+            }
+        }
+
         egui::CentralPanel::default().show(ui, |ui| {
             self.render_header(ui);
             self.render_side_bar(ui);
@@ -123,11 +153,13 @@ impl Default for CompApp {
             comprs: 4,
             rx: None,
             update_rx: Some(rx),
+            thumbnail_rx: None,
             update_info: None,
 
             card_width: 0.0,
             columns: 0,
             color: Color::default(),
+            thumbnails: HashMap::new(),
         }
     }
 }

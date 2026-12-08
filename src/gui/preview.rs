@@ -25,6 +25,7 @@ impl CompApp {
                                 file.size,
                                 self.card_width,
                                 &self.color,
+                                self.thumbnails.clone(),
                                 None,
                             );
                         }
