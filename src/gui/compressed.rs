@@ -20,7 +20,7 @@ impl CompApp {
                 for row in self.compressed_file.chunks_mut(self.columns) {
                     ui.horizontal(|ui| {
                         for file in row {
-                            card::render_single_card(ui, file.path.as_path(), file.size, self.card_width, &self.color, &self.thumbnails, None);
+                            card::render_single_card(ui, file.orig_path.as_path(), file.size, self.card_width, &self.color, &self.thumbnails, None);
                         }
                     });
                     ui.add_space(6.0);
