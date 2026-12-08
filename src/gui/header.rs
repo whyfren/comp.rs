@@ -19,25 +19,16 @@ impl CompApp {
             0.0,
             egui::TextFormat {
                 font_id: egui::FontId::proportional(22.0),
+                color: self.color.titanium,
+                ..Default::default()
+            },
+        );
+        header.append(
+            ".rs",
+            0.0,
+            egui::TextFormat {
+                font_id: egui::FontId::proportional(22.0),
                 color: self.color.rust,
-                ..Default::default()
-            },
-        );
-        header.append(
-            ".",
-            0.0,
-            egui::TextFormat {
-                font_id: egui::FontId::proportional(22.0),
-                color: egui::Color32::WHITE,
-                ..Default::default()
-            },
-        );
-        header.append(
-            "rs",
-            0.0,
-            egui::TextFormat {
-                font_id: egui::FontId::proportional(22.0),
-                color: self.color.neon,
                 ..Default::default()
             },
         );

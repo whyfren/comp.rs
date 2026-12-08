@@ -33,7 +33,7 @@ pub enum State {
 
 pub struct Color {
     pub rust: egui::Color32,
-    pub neon: egui::Color32,
+    pub titanium: egui::Color32,
     pub primary: egui::Color32,
     pub secondary: egui::Color32,
 }
@@ -134,8 +134,8 @@ impl Default for CompApp {
 impl Default for Color {
     fn default() -> Self {
         Self {
-            rust: egui::Color32::from_rgb(254, 117, 31),
-            neon: egui::Color32::from_rgb(196, 255, 1),
+            rust: egui::Color32::from_rgb(245, 103, 34),
+            titanium: egui::Color32::from_rgb(203, 213, 225),
             primary: egui::Color32::from_rgb(21, 22, 28),
             secondary: egui::Color32::from_rgb(33, 36, 42),
         }
@@ -143,7 +143,7 @@ impl Default for Color {
 }
 
 pub fn gui_run() {
-    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../comp-rs.png"))
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../comp.rs.png"))
         .expect("Failed to load icon");
 
     let options = eframe::NativeOptions {
@@ -152,7 +152,7 @@ pub fn gui_run() {
     };
 
     let _ = eframe::run_native(
-        "comp-rs",
+        "comp.rs",
         options,
         Box::new(|cc| {
             egui_extras::install_image_loaders(&cc.egui_ctx);

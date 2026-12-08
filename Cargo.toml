@@ -10,14 +10,18 @@ keywords = ["image", "compression", "png", "cli", "gui"]
 categories = ["command-line-utilities", "multimedia::images"]
 exclude = ["docs/ScreenShoot/*", "dist/*"]
 
+[[bin]]
+name = "comprs"
+path = "src/main.rs"
+
 
 [package.metadata.packager]
 out-dir = "dist"
-product-name = "comp-rs"
+product-name = "comp.rs"
 identifier = "com.whyfren.comp-rs"
 authors = ["WhyFren"]
 before-packaging-command = "cargo build --release"
-icons = ["comp-rs.ico", "comp-rs.png"]
+icons = ["comp.rs.ico", "comp.rs.png"]
 
 [package.metadata.packager.nsis]
 preinstall-section = '''
