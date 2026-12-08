@@ -1,8 +1,7 @@
 use std::path::PathBuf;
 
 use crate::{
-    scan::{ScannedFile, TypeFile},
-    select::OutPath::{Beside, Replace},
+    comp::ResizeOption, scan::{ScannedFile, TypeFile}, select::OutPath::{Beside, Replace},
 };
 
 /// Struct for storing selected file data
@@ -13,6 +12,7 @@ pub struct SelectedFile {
     pub comprs: u8,
     pub out_path: PathBuf,
     pub mode: CompMode,
+    pub resize: ResizeOption,
 }
 
 /// Determines out file extension
@@ -44,10 +44,11 @@ pub fn selected_file_bulk(
     out_path: OutPath,
     comprs: u8,
     mode: CompMode,
+    resize: ResizeOption,
 ) -> Vec<SelectedFile> {
     let mut selected_files: Vec<SelectedFile> = Vec::new();
     for file in files {
-        selected_files.push(selected_file(&file, out_path, comprs, mode.clone()));
+        selected_files.push(selected_file(&file, out_path, comprs, mode.clone(), resize));
     }
     selected_files
 }
@@ -59,6 +60,7 @@ pub fn selected_file(
     out_path: OutPath,
     comprs: u8,
     mode: CompMode,
+    resize: ResizeOption,
 ) -> SelectedFile {
     let mut out: PathBuf;
     match out_path {
@@ -77,10 +79,10 @@ pub fn selected_file(
     }
     match mode {
         CompMode::AllToJpeg => {
-            out.set_extension("webp");
+            out.set_extension("jpg");
         }
         CompMode::AllToWebp => {
-            out.set_extension("jpg");
+            out.set_extension("webp");
         }
         CompMode::Default => {}
     }
@@ -92,6 +94,7 @@ pub fn selected_file(
         comprs,
         out_path: out,
         mode,
+        resize,
     };
     selected_file
 }
