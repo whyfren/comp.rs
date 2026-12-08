@@ -67,8 +67,9 @@ pub fn selected_file(
     let mut out: PathBuf;
     match out_path {
         OutPath::Folder => {
-            out = PathBuf::from("Compressed");
-            out.push(&file.path);
+            let parent = file.path.parent().unwrap_or(std::path::Path::new("."));
+            let file_name = file.path.file_name().unwrap();
+            out = parent.join("Compressed").join(file_name);
         }
         Replace => {
             out = PathBuf::from(&file.path);
