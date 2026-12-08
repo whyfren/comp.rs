@@ -14,6 +14,7 @@ use updater::UpdateInfo;
 mod header;
 mod sidebar;
 
+mod card;
 mod compressed;
 mod compressing;
 mod drop_file;
@@ -151,11 +152,15 @@ pub fn gui_run() {
         ..Default::default()
     };
 
+    let mut visuals = egui::Visuals::dark();
+    visuals.panel_fill = Color::default().primary;
+
     let _ = eframe::run_native(
         "comp.rs",
         options,
         Box::new(|cc| {
             egui_extras::install_image_loaders(&cc.egui_ctx);
+            cc.egui_ctx.set_visuals(visuals);
             Ok(Box::new(CompApp::default()))
         }),
     );

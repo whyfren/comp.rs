@@ -52,7 +52,13 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
     };
 
     let files = scan(path);
-    let selected = selected_file_bulk(files, out_mode, level, CompMode::Default, comp_rs::comp::ResizeOption::None);
+    let selected = selected_file_bulk(
+        files,
+        out_mode,
+        level,
+        CompMode::Default,
+        comp_rs::comp::ResizeOption::None,
+    );
     let progress = ProgressBar::new(selected.len() as u64);
     let mut total_before = 0;
 

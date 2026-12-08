@@ -3,7 +3,9 @@ use eframe::egui::{self};
 use rayon::iter::IntoParallelRefIterator;
 use rayon::prelude::*;
 
-use comp_rs::comp::{ResizeOption,comp};
+use crate::gui::card;
+
+use comp_rs::comp::{ResizeOption, comp};
 use std::sync::mpsc;
 use std::thread;
 
@@ -12,45 +14,25 @@ use comp_rs::select::{OutPath, SelectedFile, selected_file};
 impl CompApp {
     pub fn render_preview(&mut self, ui: &mut egui::Ui) {
         egui::ScrollArea::vertical()
-            .max_height(ui.available_height() - 60.0)
+            .max_height(ui.available_height() - 120.0)
             .show(ui, |ui| {
-                for row in self.preview_file.chunks_mut(self.columns) {
+                for row in self.preview_file.chunks(self.columns) {
                     ui.horizontal(|ui| {
                         for file in row {
-                            egui::Frame::group(ui.style())
-                                .corner_radius(8.0)
-                                .show(ui, |ui| {
-                                    ui.vertical(|ui| {
-                                        ui.set_width(self.card_width);
-                                        let file_name = file
-                                            .path
-                                            .file_name()
-                                            .and_then(|n| n.to_str())
-                                            .unwrap_or("unknwon");
-                                        let size_mb: f64 = file.size as f64 / 1_048_576.0;
-
-                                        let url = if cfg!(target_os = "windows") {
-                                            format!("file:///{}", file.path.display())
-                                        } else {
-                                            format!("file://{}", file.path.display())
-                                        };
-
-                                        ui.add_sized(
-                                            egui::vec2(self.card_width - 20.0, 120.0),
-                                            egui::Image::new(url)
-                                                .corner_radius(8.0)
-                                                .maintain_aspect_ratio(true),
-                                        );
-
-                                        ui.strong(format!("{}", file_name));
-                                        ui.label(format!("{:.2}MB", size_mb));
-                                    });
-                                });
+                            card::render_single_card(
+                                ui,
+                                file.path.as_path(),
+                                file.size,
+                                self.card_width,
+                                &self.color,
+                                None,
+                            );
                         }
                     });
                     ui.add_space(6.0);
                 }
             });
+
         ui.label("we're gonna compress this list of file");
 
         ui.horizontal_centered(|ui| {

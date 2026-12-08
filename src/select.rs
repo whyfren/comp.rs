@@ -1,7 +1,9 @@
 use std::path::PathBuf;
 
 use crate::{
-    comp::ResizeOption, scan::{ScannedFile, TypeFile}, select::OutPath::{Beside, Replace},
+    comp::ResizeOption,
+    scan::{ScannedFile, TypeFile},
+    select::OutPath::{Beside, Replace},
 };
 
 /// Struct for storing selected file data
