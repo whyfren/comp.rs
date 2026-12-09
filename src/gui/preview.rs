@@ -6,6 +6,10 @@ use rayon::prelude::*;
 use comp_rs::comp::{comp, ResizeOption};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
+=======
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
+use comp_rs::comp::{ResizeOption,comp};
 use std::sync::mpsc;
 use std::thread;
 
