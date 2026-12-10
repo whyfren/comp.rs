@@ -1,8 +1,6 @@
 use crate::gui::{CompApp, State, card};
 use eframe::egui::{self};
 
-
-
 impl CompApp {
     pub fn render_compressed(&mut self, ui: &mut egui::Ui) {
         // self.total_after = 0;
@@ -20,7 +18,15 @@ impl CompApp {
                 for row in self.compressed_file.chunks_mut(self.columns) {
                     ui.horizontal(|ui| {
                         for file in row {
-                            card::render_single_card(ui, file.orig_path.as_path(), file.size, self.card_width, &self.color, &self.thumbnails, None);
+                            card::render_single_card(
+                                ui,
+                                file.orig_path.as_path(),
+                                file.size,
+                                self.card_width,
+                                &self.color,
+                                &self.thumbnails,
+                                None,
+                            );
                         }
                     });
                     ui.add_space(6.0);

@@ -5,9 +5,11 @@ use crate::{
 };
 use image::DynamicImage;
 use image::imageops::FilterType;
+use oxideav_webp::EncodeOptions;
 use oxipng::{InFile, Options, OutFile, optimize};
 use rayon::prelude::*;
 use std::path::PathBuf;
+// use zenwebp::{EncodeRequest, LossyConfig, PixelLayout, EncodeError};
 
 /// Struct for storing compressed file
 pub struct CompressedFile {
@@ -31,6 +33,7 @@ pub enum ResizeOption {
 pub enum CompError {
     Png(oxipng::PngError),
     Image(image::ImageError),
+    // Webp(zenwebp::EncodeError),
     Io(std::io::Error),
     UnsupportedFormat,
 }
@@ -48,6 +51,20 @@ impl From<image::ImageError> for CompError {
         CompError::Image(err)
     }
 }
+
+// impl From<zenwebp::EncodeError> for CompError {
+//     /// zenwebp encode err
+//     fn from(err: zenwebp::EncodeError) -> Self {
+//         CompError::Webp(err)
+//     }
+// }
+
+// impl From<whereat::at::At<zenwebp::EncodeError>>> for CompError {
+//     /// zenwebp encode err
+//     fn from(err: whereat::at::At<zenwebp::EncodeError>>) -> Self {
+//         CompError::Webp(err)
+//     }
+// }
 
 impl From<std::io::Error> for CompError {
     /// IO error
@@ -217,6 +234,34 @@ fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
         file.size
     } else {
         std::fs::write(&file.out_path, &buffer)?;
+        buffer.len() as u64
+    };
+    let compressed: CompressedFile = CompressedFile {
+        orig_path: (file.path.clone()),
+        path: (file.out_path.clone()),
+        size: (final_size),
+        file_type: (TypeFile::Webp),
+    };
+    Ok(compressed)
+}
+
+fn webp_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
+    let img = image::ImageReader::open(&file.path)?.decode()?;
+    let rgba = img.to_rgba8();
+    let buffer = rgba.as_raw();
+    let opts = oxideav_webp::EncodeOptions::default().with_quality(file.comprs as f32);
+
+    let final_size = if file.mode == CompMode::Default
+        && (buffer.len() as u64) >= file.size
+        && file.resize == ResizeOption::None
+    {
+        if file.path != file.out_path {
+            std::fs::copy(&file.path, &file.out_path)?;
+        }
+        file.size
+    } else {
+        let webp_bytes: Vec<u8> =
+            oxideav_webp::encode_rgba8(rgba.width(), rgba.height(), rgba.as_raw(), &opts)?;
         buffer.len() as u64
     };
     let compressed: CompressedFile = CompressedFile {

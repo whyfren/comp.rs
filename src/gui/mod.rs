@@ -192,7 +192,6 @@ pub fn gui_run() {
         "comp.rs",
         options,
         Box::new(|cc| {
-            egui_extras::install_image_loaders(&cc.egui_ctx);
             cc.egui_ctx.set_visuals(visuals);
             Ok(Box::new(CompApp::default()))
         }),
