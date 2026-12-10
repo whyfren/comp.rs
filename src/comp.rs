@@ -5,11 +5,9 @@ use crate::{
 };
 use image::DynamicImage;
 use image::imageops::FilterType;
-use oxideav_webp::EncodeOptions;
 use oxipng::{InFile, Options, OutFile, optimize};
 use rayon::prelude::*;
 use std::path::PathBuf;
-// use zenwebp::{EncodeRequest, LossyConfig, PixelLayout, EncodeError};
 
 /// Struct for storing compressed file
 pub struct CompressedFile {
@@ -33,7 +31,7 @@ pub enum ResizeOption {
 pub enum CompError {
     Png(oxipng::PngError),
     Image(image::ImageError),
-    // Webp(zenwebp::EncodeError),
+    Webp(oxideav_webp::WebpError),
     Io(std::io::Error),
     UnsupportedFormat,
 }
@@ -52,19 +50,12 @@ impl From<image::ImageError> for CompError {
     }
 }
 
-// impl From<zenwebp::EncodeError> for CompError {
-//     /// zenwebp encode err
-//     fn from(err: zenwebp::EncodeError) -> Self {
-//         CompError::Webp(err)
-//     }
-// }
-
-// impl From<whereat::at::At<zenwebp::EncodeError>>> for CompError {
-//     /// zenwebp encode err
-//     fn from(err: whereat::at::At<zenwebp::EncodeError>>) -> Self {
-//         CompError::Webp(err)
-//     }
-// }
+impl From<oxideav_webp::WebpError> for CompError {
+    /// zenwebp encode err
+    fn from(err: oxideav_webp::WebpError) -> Self {
+        CompError::Webp(err)
+    }
+}
 
 impl From<std::io::Error> for CompError {
     /// IO error
@@ -86,7 +77,7 @@ pub fn comp(file: &SelectedFile) -> Result<CompressedFile, CompError> {
             compressed = jpeg_lossy(file)?;
         }
         CompMode::AllToWebp => {
-            compressed = webp_lossless(file)?;
+            compressed = webp_lossy(file)?;
         }
         CompMode::Default => match file.file_type {
             TypeFile::Png => {
@@ -108,7 +99,7 @@ pub fn comp(file: &SelectedFile) -> Result<CompressedFile, CompError> {
 }
 
 /// png lossless compression form Oxipng
-fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
+pub fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     let input = InFile::Path(file.path.clone());
     let output = OutFile::from_path(PathBuf::from(file.out_path.clone()));
     if let Some(parent) = file.out_path.parent() {
@@ -142,7 +133,7 @@ fn png_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
 }
 
 /// png lossy compression form Oxipng
-fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
+pub fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     let input = InFile::Path(file.path.clone());
     let output = OutFile::from_path(PathBuf::from(&file.out_path.clone()));
     if let Some(parent) = file.out_path.parent() {
@@ -176,7 +167,7 @@ fn png_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
 }
 
 /// jpeg lossy compression form Image crates
-fn jpeg_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
+pub fn jpeg_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     let mut buffer: Vec<u8> = Vec::new();
     let img = image::ImageReader::open(&file.path)?.decode()?;
     if let Some(parent) = file.out_path.parent() {
@@ -212,7 +203,7 @@ fn jpeg_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
 }
 
 /// jpeg lossy compression form Image crates
-fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
+pub fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     let mut buffer: Vec<u8> = Vec::new();
     let img = image::ImageReader::open(&file.path)?.decode()?;
     if let Some(parent) = file.out_path.parent() {
@@ -245,14 +236,31 @@ fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     Ok(compressed)
 }
 
-fn webp_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
+/// webp lossy from oxideav-webp crates
+pub fn webp_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     let img = image::ImageReader::open(&file.path)?.decode()?;
     let rgba = img.to_rgba8();
-    let buffer = rgba.as_raw();
-    let opts = oxideav_webp::EncodeOptions::default().with_quality(file.comprs as f32);
+
+    let encoder = image::codecs::webp::WebPEncoder::new_lossless(rgba.as_raw().clone());
+
+    let resized = apply_resize(img, file.resize);
+    resized.write_with_encoder(encoder)?;
+
+    if let Some(parent) = file.out_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    };
+    let rgba = resized.to_rgba8();
+    let opts = oxideav_webp::EncodeOptions::default().with_quality(100.0 - (file.comprs as f32 * 10.0));
+
+    let webp_bytes: Vec<u8> =
+        oxideav_webp::encode_rgba8(rgba.width(), rgba.height(), rgba.as_raw(), &opts)?;
+
+    
+
+    
 
     let final_size = if file.mode == CompMode::Default
-        && (buffer.len() as u64) >= file.size
+        && (webp_bytes.len() as u64) >= file.size
         && file.resize == ResizeOption::None
     {
         if file.path != file.out_path {
@@ -260,9 +268,8 @@ fn webp_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
         }
         file.size
     } else {
-        let webp_bytes: Vec<u8> =
-            oxideav_webp::encode_rgba8(rgba.width(), rgba.height(), rgba.as_raw(), &opts)?;
-        buffer.len() as u64
+        std::fs::write(&file.out_path, &webp_bytes)?;
+        webp_bytes.len() as u64
     };
     let compressed: CompressedFile = CompressedFile {
         orig_path: (file.path.clone()),
