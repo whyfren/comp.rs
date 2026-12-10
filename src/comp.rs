@@ -91,7 +91,7 @@ pub fn comp(file: &SelectedFile) -> Result<CompressedFile, CompError> {
                 compressed = jpeg_lossy(file)?;
             }
             TypeFile::Webp => {
-                compressed = webp_lossless(file)?;
+                compressed = webp_lossy(file)?;
             }
         },
     }
@@ -239,25 +239,17 @@ pub fn webp_lossless(file: &SelectedFile) -> Result<CompressedFile, CompError> {
 /// webp lossy from oxideav-webp crates
 pub fn webp_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     let img = image::ImageReader::open(&file.path)?.decode()?;
-    let rgba = img.to_rgba8();
-
-    let encoder = image::codecs::webp::WebPEncoder::new_lossless(rgba.as_raw().clone());
-
     let resized = apply_resize(img, file.resize);
-    resized.write_with_encoder(encoder)?;
 
     if let Some(parent) = file.out_path.parent() {
         std::fs::create_dir_all(parent)?;
     };
+    
     let rgba = resized.to_rgba8();
     let opts = oxideav_webp::EncodeOptions::default().with_quality(100.0 - (file.comprs as f32 * 10.0));
 
     let webp_bytes: Vec<u8> =
         oxideav_webp::encode_rgba8(rgba.width(), rgba.height(), rgba.as_raw(), &opts)?;
-
-    
-
-    
 
     let final_size = if file.mode == CompMode::Default
         && (webp_bytes.len() as u64) >= file.size
