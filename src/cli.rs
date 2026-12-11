@@ -9,7 +9,7 @@ use std::path::PathBuf;
 
 #[derive(Parser)]
 #[command(
-    name = "comp.rs",
+    name = "comp-rs",
     version,
     about = "Fast image directory scanner and compressor"
 )]
