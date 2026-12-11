@@ -22,6 +22,15 @@ identifier = "com.whyfren.comp-rs"
 authors = ["WhyFren"]
 before-packaging-command = "cargo build --release"
 icons = ["comp.rs.ico", "comp.rs.png"]
+resources = ["LICENSE.md", "THIRD_PARTY_LICENSES.html"]
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }-v{ version }{ archive-suffix }"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
 
 [package.metadata.packager.nsis]
 preinstall-section = '''
