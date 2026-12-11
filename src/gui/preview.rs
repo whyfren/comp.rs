@@ -48,30 +48,36 @@ impl CompApp {
                     ui.selectable_value(&mut self.out_mode, OutPath::Folder, "Folder")
                         .on_hover_ui(|ui|{
                             ui.strong("Folder");
-                            ui.label("make a new folder called `Compressed/` for your files");
+                            ui.label("Make a new folder called `Compressed/` for your files");
                         });
                     ui.selectable_value(&mut self.out_mode, OutPath::Replace, "Replace")
                         .on_hover_ui(|ui|{
                             ui.strong("Replace");
-                            ui.label("Replace your file with a new one");
+                            ui.label("Replace your image file with a compressed one");
                         });
                 });
             });
             ui.vertical(|ui| {
                 ui.label("Compression rate :");
-                ui.add(egui::Slider::new(&mut self.comprs, 0..=6));
+                ui.add(egui::Slider::new(&mut self.comprs, 0..=6)).on_hover_ui(|ui|{
+                    ui.strong("Compression Rate");
+                    ui.label("Range from 1 - 6");
+                    ui.label("1 is the minumum compress, 6 is maximum compress");
+                });
                 ui.label("compress scale (6 is maximum)")
             });
             ui.vertical(|ui| {
-                ui.label("Resize");
+                ui.label("Resolution");
                 ui.selectable_value(&mut self.resize, crate::gui::ResizeOptionGUI::None, "Original")
                     .on_hover_ui(|ui|{
                         ui.strong("Original");
-                        ui.label("Does'nt change your file pixel size");
+                        ui.label("Doesn't change your resolution");
                     });
                 ui.selectable_value(&mut self.resize, crate::gui::ResizeOptionGUI::Percentage(50), "50% Size").on_hover_ui(|ui|{
                         ui.strong("50% Size");
-                        ui.label("Cut the resolution of ur file by half");
+                        ui.label("Cut the resolution of your file by half");
+                        ui.label("Example:");
+                        ui.label("4K will be 2K");
                     });
                 ui.selectable_value(&mut self.resize, crate::gui::ResizeOptionGUI::MaxDimension(1080, 1080), "HD").on_hover_ui(|ui|{
                         ui.strong("HD Max Size");
@@ -85,7 +91,7 @@ impl CompApp {
                     });
             });
             ui.vertical(|ui| {
-                if ui.button("Next").clicked() {
+                if ui.button("Compress").clicked() {
                     self.total_before = 0;
                     self.total_after = 0;
                     let resize = match self.resize {
