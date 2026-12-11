@@ -63,7 +63,7 @@ jobs:
 
       - name: Archive binary for cargo-binstall (Unix)
         if: runner.os != 'Windows'
-        run: tar -czf dist/comp-rs-${{ matrix.target }}-${{ github.ref_name }}.tar.gz -C target/release comp-rs -C ../.. LICENSE.md THIRD_PARTY_LICENSES.html
+        run: tar -czf dist/comp-rs-${{ matrix.target }}-${{ github.ref_name }}.tgz -C target/release comp-rs -C ../.. LICENSE.md THIRD_PARTY_LICENSES.html
 
       - name: Archive binary for cargo-binstall (Windows)
         if: runner.os == 'Windows'

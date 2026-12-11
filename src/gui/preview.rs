@@ -62,8 +62,8 @@ impl CompApp {
                 ui.label("Compression rate :");
                 ui.add(egui::Slider::new(&mut self.comprs, 0..=6)).on_hover_ui(|ui|{
                     ui.strong("Compression Rate");
-                    ui.label("Range from 1 - 6");
-                    ui.label("1 is the minumum compress, 6 is maximum compress");
+                    ui.label("Range from 0 - 6");
+                    ui.label("0 is the minumum compress, 6 is maximum compress");
                 });
                 ui.label("compress scale (6 is maximum)")
             });
