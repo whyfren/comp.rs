@@ -83,12 +83,11 @@ pub fn is_compressed(entry: &DirEntry) -> bool {
 
     let is_compressed_folder = entry.depth() > 0
     && entry
-        .path()
-        .parent()
-        .and_then(|s|s.to_str())
-        .is_some_and(|s| s.starts_with("Compressed"));
-
-    let is_compressed = is_compressed_file && is_compressed_folder;
+        .file_type()
+        .is_dir()
+    && entry
+    .file_name() == "Compressed";
+    let is_compressed = is_compressed_file || is_compressed_folder;
     is_compressed
 }
 
