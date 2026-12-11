@@ -111,7 +111,7 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
                 }
                 Err(e) => {
                     progress.println(format!("Error {}: {:?}", file.path.display(), e));
-                    0
+                    file.size
                 }
             };
             progress.inc(1);
