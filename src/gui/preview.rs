@@ -1,5 +1,5 @@
 use crate::gui::{CompApp, State};
-use eframe::egui::{self};
+use eframe::{egui::{self}};
 use rayon::iter::IntoParallelRefIterator;
 use rayon::prelude::*;
 
@@ -8,6 +8,7 @@ use crate::gui::card;
 use comp_rs::comp::{ResizeOption, comp};
 use std::sync::mpsc;
 use std::thread;
+use std::time::Instant;
 
 use comp_rs::select::{OutPath, SelectedFile, selected_file};
 
@@ -94,6 +95,8 @@ impl CompApp {
                 if ui.button("Compress").clicked() {
                     self.total_before = 0;
                     self.total_after = 0;
+                    self.timer = Instant::now();
+
                     let resize = match self.resize {
                         crate::gui::ResizeOptionGUI::None => {
                             ResizeOption::None

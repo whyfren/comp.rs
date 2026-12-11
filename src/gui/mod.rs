@@ -14,6 +14,8 @@ use egui::TextureHandle;
 
 use std::path::PathBuf;
 
+use std::time::Instant;
+
 use updater::UpdateInfo;
 
 // use crate::gui::State::Compressed;
@@ -68,6 +70,8 @@ pub struct CompApp {
     comp_mode: CompMode,
     comprs: u8,
     resize: ResizeOptionGUI,
+    timer: Instant,
+    compress_time: f32,
 
     // reciver
     rx: Option<Receiver<Result<CompressedFile, CompError>>>,
@@ -166,6 +170,8 @@ impl Default for CompApp {
             comp_mode: CompMode::Default,
             comprs: 4,
             resize: ResizeOptionGUI::None,
+            timer: Instant::now(),
+            compress_time: 0.0,
 
             // reciver
             rx: None,

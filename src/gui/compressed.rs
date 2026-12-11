@@ -11,6 +11,7 @@ impl CompApp {
         ui.label(format!("Before: {:.2}MB", size_before));
         ui.label(format!("After: {:.2}MB", size_after));
         ui.label(format!("Save {:.2}MB memory", save));
+        ui.label(format!("Done in: {:.2}s", self.compress_time));
 
         egui::ScrollArea::vertical()
             .max_height(ui.available_height() - 120.0)
