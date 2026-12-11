@@ -1,5 +1,6 @@
 # CLI
 So you wanna look like a hacker huh?
+
 ## Help
 ```bash
 comp-rs --help

@@ -12,9 +12,7 @@
 
 [![docs.rs](https://img.shields.io/docsrs/comp-rs?style=for-the-badge&logo=docs.rs)](https://docs.rs/comp-rs/latest/comp_rs/) 
 [![Crates.io](https://img.shields.io/crates/v/comp-rs?include_prereleases&style=for-the-badge&logo=rust)](https://crates.io/crates/comp-rs)
-
 </div>
-
 
 ## Preview
 
@@ -40,6 +38,9 @@ You can check the full image in our [Gallery](docs/GALLERY.md)
 - Jpeg
 - Jpg
 - Webp
+
+## Bench Mark
+
 
 ## Installation
 ### Installation file

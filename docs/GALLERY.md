@@ -1,5 +1,5 @@
 # Comp.rs Screenshoot Gallery 
-This is Version 0.4.0
+This is Version 0.5.0
 ## Main Menu
 ![Main Menu](ScreenShoot/MainMenu.png)
 
