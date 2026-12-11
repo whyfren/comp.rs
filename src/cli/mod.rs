@@ -7,6 +7,8 @@ use indicatif::{ProgressBar, ProgressStyle};
 use rayon::prelude::*;
 use std::path::PathBuf;
 
+
+
 #[derive(Parser)]
 #[command(
     name = "comp-rs",
