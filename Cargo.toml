@@ -11,7 +11,7 @@ categories = ["command-line-utilities", "multimedia::images"]
 exclude = ["docs/ScreenShoot/*", "dist/*"]
 
 [[bin]]
-name = "comprs"
+name = "comp-rs"
 path = "src/main.rs"
 
 
