@@ -29,7 +29,7 @@ You can check the full image in our [Gallery](docs/GALLERY.md)
 - **Format Conversion** - Batch convert to `WebP` / `Jpg`
 - **Output Control** - 3 Mode Output `replace` `beside` `folder` complete in [CLI Docs](docs/CLI.md)
 - **Recursive folder scan** - Analyze your folder and find potential file media to compress.
-- **Drag and Drop** - Spesify the file you want to compress, one by one.
+- **Drag and Drop** - Specify the file you want to compress, one by one.
 - **All-In-One: CLI, GUI & library** - Complete docs on [usage](#usage)
 
 
@@ -40,6 +40,11 @@ You can check the full image in our [Gallery](docs/GALLERY.md)
 - Webp
 
 ## Bench Mark
+| Before    | After | Total | Done in |
+| -------- | ------- | ------- | ------- |
+| ~863MB  |  ~150MB   | 214 Images |  ~109s |
+
+See in [Compressed Images](docs/ScreenShoot/CompressedFile.png)
 
 
 ## Installation
