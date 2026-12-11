@@ -1,6 +1,6 @@
 [package]
 name = "comp-rs"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 description = "Fast image directory scanner and compressor with CLI and GUI"
 license = "MIT"
@@ -10,14 +10,27 @@ keywords = ["image", "compression", "png", "cli", "gui"]
 categories = ["command-line-utilities", "multimedia::images"]
 exclude = ["docs/ScreenShoot/*", "dist/*"]
 
+[[bin]]
+name = "comp-rs"
+path = "src/main.rs"
+
 
 [package.metadata.packager]
 out-dir = "dist"
-product-name = "comp-rs"
+product-name = "comp.rs"
 identifier = "com.whyfren.comp-rs"
 authors = ["WhyFren"]
 before-packaging-command = "cargo build --release"
-icons = ["comp-rs.ico", "comp-rs.png"]
+icons = ["comp.rs.ico", "comp.rs.png"]
+resources = ["LICENSE.md", "THIRD_PARTY_LICENSES.html"]
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }-v{ version }{ archive-suffix }"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
 
 [package.metadata.packager.nsis]
 preinstall-section = '''
@@ -32,9 +45,9 @@ winresource = "0.1"
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
 eframe = "0.37.0"
-egui_extras = { version = "0.37.0", features = ["image", "file"] }
 image = "0.25.10"
 indicatif = "0.18.6"
+oxideav-webp = "0.3.2"
 oxipng = "10.2.1"
 rayon = "1.12.0"
 rfd = "0.18.0"

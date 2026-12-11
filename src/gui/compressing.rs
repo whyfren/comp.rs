@@ -41,6 +41,7 @@ impl CompApp {
                 Err(mpsc::TryRecvError::Disconnected) => {
                     self.rx = None;
                     self.state = State::Compressed;
+                    self.compress_time = self.timer.elapsed().as_secs_f32();
                 }
             }
         }

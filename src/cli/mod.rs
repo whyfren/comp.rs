@@ -7,9 +7,11 @@ use indicatif::{ProgressBar, ProgressStyle};
 use rayon::prelude::*;
 use std::path::PathBuf;
 
+use std::time::Instant;
+
 #[derive(Parser)]
 #[command(
-    name = "comp.rs",
+    name = "comp-rs",
     version,
     about = "Fast image directory scanner and compressor"
 )]
@@ -52,7 +54,13 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
     };
 
     let files = scan(path);
-    let selected = selected_file_bulk(files, out_mode, level, CompMode::Default);
+    let selected = selected_file_bulk(
+        files,
+        out_mode,
+        level,
+        CompMode::Default,
+        comp_rs::comp::ResizeOption::None,
+    );
     let progress = ProgressBar::new(selected.len() as u64);
     let mut total_before = 0;
 
@@ -78,6 +86,7 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
     println!("");
 
     println!("compressing...");
+    let timer = Instant::now();
 
     let total_after: u64 = selected
         .par_iter()
@@ -102,7 +111,7 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
                 }
                 Err(e) => {
                     progress.println(format!("Error {}: {:?}", file.path.display(), e));
-                    0
+                    file.size
                 }
             };
             progress.inc(1);
@@ -115,6 +124,7 @@ pub fn cli_run(path: PathBuf, mode: CliOutMode, level: u8) -> Result<(), CompErr
     let size_after = total_after as f64 / 1_048_576.0;
     let size_before = total_before as f64 / 1_048_576.0;
     let save = size_before - size_after;
+    println!("Done in {:.2}s", timer.elapsed().as_secs_f64());
 
     println!("Before: {:.2}MB", size_before);
     println!("After: {:.2}MB", size_after);

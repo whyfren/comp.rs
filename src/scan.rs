@@ -41,7 +41,7 @@ pub fn scan(path: PathBuf) -> Vec<ScannedFile> {
     let mut files: Vec<ScannedFile> = Vec::new();
     let walker = WalkDir::new(path.clone()).into_iter();
 
-    for entry in walker.filter_entry(|e| !is_hidden(e)) {
+    for entry in walker.filter_entry(|e| (!is_hidden(e)) && !is_compressed(e)) {
         let entry = entry.unwrap();
         if let Some(file_type) = detect_file_type(entry.path()) {
             let size: u64 = match entry.metadata() {
@@ -71,6 +71,24 @@ pub fn is_hidden(entry: &DirEntry) -> bool {
             .unwrap_or(false);
 
     is_hidden
+}
+
+pub fn is_compressed(entry: &DirEntry) -> bool {
+    let is_compressed_file = entry.depth() > 0
+        && entry
+            .path()
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .is_some_and(|s| s.ends_with("_comp"));
+
+    let is_compressed_folder = entry.depth() > 0
+    && entry
+        .file_type()
+        .is_dir()
+    && entry
+    .file_name() == "Compressed";
+    let is_compressed = is_compressed_file || is_compressed_folder;
+    is_compressed
 }
 
 /// detect filetype, return none if the file not have supported format

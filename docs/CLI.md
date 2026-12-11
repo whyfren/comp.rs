@@ -1,5 +1,6 @@
 # CLI
 So you wanna look like a hacker huh?
+
 ## Help
 ```bash
 comp-rs --help
@@ -41,4 +42,4 @@ This line from CLI example before decide where your compressed file goes, we hav
 ```bash
 -l 4
 ```
-This line from CLI example before decide how much compress the image take. we have `1` to `6` compression, with `6` is the maximum.
+This line from CLI example before decide how much compress the image take. we have `0` to `6` compression, with `6` is the maximum.

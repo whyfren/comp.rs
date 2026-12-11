@@ -16,16 +16,19 @@ jobs:
           - os: windows-latest
             binary: target/release/comp-rs.exe
             assets_name: comp-rs-installer-windows-x86_64.exe
+            target : x86_64-pc-windows-msvc
             formats: nsis
 
           - os: ubuntu-latest
             binary: target/release/comp-rs
             assets_name: comp-rs-installer-linux-x86_64
+            target : x86_64-unknown-linux-gnu
             formats: deb
 
           - os: macos-latest
             binary: target/release/comp-rs
             assets_name: comp-rs-installer-macos-arm64
+            target : aarch64-apple-darwin
             formats: dmg
 
             
@@ -46,11 +49,27 @@ jobs:
       - name: Install cargo-binstall
         uses: taiki-e/install-action@cargo-binstall
 
+      - name: Install cargo-about
+        run: cargo binstall --no-confirm cargo-about
+
+      - name: Generate third-party licenses
+        run: cargo about generate -o THIRD_PARTY_LICENSES.html about.hbs
+
       - name: Install cargo-packager
         run: cargo binstall --no-confirm cargo-packager
 
-      - name: Build installer release binary
+      - name: Build release binaries
         run: cargo packager --release --formats ${{ matrix.formats }}
+
+      - name: Archive binary for cargo-binstall (Unix)
+        if: runner.os != 'Windows'
+        run: tar -czf dist/comp-rs-${{ matrix.target }}-${{ github.ref_name }}.tgz -C target/release comp-rs -C ../.. LICENSE.md THIRD_PARTY_LICENSES.html
+
+      - name: Archive binary for cargo-binstall (Windows)
+        if: runner.os == 'Windows'
+        run: Compress-Archive -Path target/release/comp-rs.exe, LICENSE.md, THIRD_PARTY_LICENSES.html -DestinationPath "dist/comp-rs-${{ matrix.target }}-${{ github.ref_name }}.zip"
+
+      
 
       - name: upload Installer artifact
         uses: actions/upload-artifact@v4
