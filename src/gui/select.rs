@@ -32,12 +32,12 @@ impl CompApp {
             });
 
         ui.horizontal(|ui| {
-            if ui.button("Select ALL").clicked() {
+            if ui.button("Select ALL").on_hover_text("Select ALL Selectable file").clicked() {
                 self.scanned_file
                     .iter_mut()
                     .for_each(|(_, is_checked)| *is_checked = true);
             }
-            if ui.button("Un-Select ALL").clicked() {
+            if ui.button("Un-Select ALL").on_hover_text("Un-Select ALL Selectable file").clicked() {
                 self.scanned_file
                     .iter_mut()
                     .for_each(|(_, is_checked)| *is_checked = false);

@@ -34,35 +34,79 @@ impl CompApp {
                 }
             });
 
-        ui.label("we're gonna compress this list of file");
+        // ui.label("we're gonna compress this list of file");
 
         ui.horizontal_centered(|ui| {
             ui.vertical(|ui| {
                 ui.label("Output mode :");
-                ui.horizontal(|ui| {
-                    ui.selectable_value(&mut self.out_mode, OutPath::Beside, "Beside");
-                    ui.selectable_value(&mut self.out_mode, OutPath::Folder, "Folder");
-                    ui.selectable_value(&mut self.out_mode, OutPath::Replace, "Replace");
+                ui.vertical(|ui| {
+                    ui.selectable_value(&mut self.out_mode, OutPath::Beside, "Beside")
+                        .on_hover_ui(|ui|{
+                            ui.strong("Beside");
+                            ui.label("Make a new file besides your actual file with an extended `_comp` filename");
+                        });
+                    ui.selectable_value(&mut self.out_mode, OutPath::Folder, "Folder")
+                        .on_hover_ui(|ui|{
+                            ui.strong("Folder");
+                            ui.label("make a new folder called `Compressed/` for your files");
+                        });
+                    ui.selectable_value(&mut self.out_mode, OutPath::Replace, "Replace")
+                        .on_hover_ui(|ui|{
+                            ui.strong("Replace");
+                            ui.label("Replace your file with a new one");
+                        });
                 });
             });
             ui.vertical(|ui| {
                 ui.label("Compression rate :");
-                ui.add(
-                    egui::Slider::new(&mut self.comprs, 0..=6)
-                        .text("compress scale (6 is maximum)"),
-                );
+                ui.add(egui::Slider::new(&mut self.comprs, 0..=6));
+                ui.label("compress scale (6 is maximum)")
+            });
+            ui.vertical(|ui| {
+                ui.label("Resize");
+                ui.selectable_value(&mut self.resize, crate::gui::ResizeOptionGUI::None, "Original")
+                    .on_hover_ui(|ui|{
+                        ui.strong("Original");
+                        ui.label("Does'nt change your file pixel size");
+                    });
+                ui.selectable_value(&mut self.resize, crate::gui::ResizeOptionGUI::Percentage(50), "50% Size").on_hover_ui(|ui|{
+                        ui.strong("50% Size");
+                        ui.label("Cut the resolution of ur file by half");
+                    });
+                ui.selectable_value(&mut self.resize, crate::gui::ResizeOptionGUI::MaxDimension(1080, 1080), "HD").on_hover_ui(|ui|{
+                        ui.strong("HD Max Size");
+                        ui.label("Crop ALL files beyond HD resolution to HD");
+                        ui.label("Keep the resolution if the file resolution below HD");
+                    });
+                ui.selectable_value(&mut self.resize, crate::gui::ResizeOptionGUI::MaxDimension(1920, 1920), "Full HD").on_hover_ui(|ui|{
+                        ui.strong("Full HD Max Size");
+                        ui.label("Crop ALL files beyond FHD resolution to Full HD");
+                        ui.label("Keep the resolution if the file resolution below Full HD");
+                    });
             });
             ui.vertical(|ui| {
                 if ui.button("Next").clicked() {
                     self.total_before = 0;
                     self.total_after = 0;
+                    let resize = match self.resize {
+                        crate::gui::ResizeOptionGUI::None => {
+                            ResizeOption::None
+                        }
+                        crate::gui::ResizeOptionGUI::Percentage(p) => {
+                            ResizeOption::Percentage(p)
+                        }
+                        crate::gui::ResizeOptionGUI::MaxDimension(w, h) => {
+                            ResizeOption::MaxDimension(w, h)
+                        }
+                    };
+
                     for file in &self.preview_file {
                         let selected: SelectedFile = selected_file(
                             &file,
                             self.out_mode,
                             self.comprs,
                             self.comp_mode.clone(),
-                            ResizeOption::None,
+                            resize,
                         );
                         self.selected_file.push(selected);
                         self.total_before += file.size

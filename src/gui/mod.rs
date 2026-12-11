@@ -38,6 +38,7 @@ pub enum State {
     Compressed,
 }
 
+#[derive(PartialEq)]
 pub struct Color {
     pub rust: egui::Color32,
     pub titanium: egui::Color32,
@@ -45,9 +46,16 @@ pub struct Color {
     pub secondary: egui::Color32,
 }
 
+#[derive(PartialEq)]
+pub enum ResizeOptionGUI {
+    None,
+    Percentage(u8),
+    MaxDimension(u32, u32),
+}
+
 pub struct CompApp {
     state: State,
-    // ui: ui,?
+    // variable
     folder_path: String,
     scanned_file: Vec<(ScannedFile, bool)>,
     preview_file: Vec<ScannedFile>,
@@ -59,11 +67,15 @@ pub struct CompApp {
     out_mode: OutPath,
     comp_mode: CompMode,
     comprs: u8,
+    resize: ResizeOptionGUI,
+
+    // reciver
     rx: Option<Receiver<Result<CompressedFile, CompError>>>,
     update_rx: Option<Receiver<Option<UpdateInfo>>>,
     thumbnail_rx: Option<Receiver<(PathBuf, egui::ColorImage)>>,
     update_info: Option<UpdateInfo>,
 
+    // style
     columns: usize,
     card_width: f32,
     color: Color,
@@ -141,6 +153,7 @@ impl Default for CompApp {
 
         Self {
             state: State::DropFile,
+            // variable
             folder_path: ".".to_string(),
             scanned_file: Vec::new(),
             preview_file: Vec::new(),
@@ -152,11 +165,15 @@ impl Default for CompApp {
             out_mode: OutPath::Folder,
             comp_mode: CompMode::Default,
             comprs: 4,
+            resize: ResizeOptionGUI::None,
+
+            // reciver
             rx: None,
             update_rx: Some(rx),
             thumbnail_rx: None,
             update_info: None,
 
+            // styling
             card_width: 0.0,
             columns: 0,
             color: Color::default(),

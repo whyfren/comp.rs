@@ -244,9 +244,10 @@ pub fn webp_lossy(file: &SelectedFile) -> Result<CompressedFile, CompError> {
     if let Some(parent) = file.out_path.parent() {
         std::fs::create_dir_all(parent)?;
     };
-    
+
     let rgba = resized.to_rgba8();
-    let opts = oxideav_webp::EncodeOptions::default().with_quality(100.0 - (file.comprs as f32 * 10.0));
+    let opts =
+        oxideav_webp::EncodeOptions::default().with_quality(100.0 - (file.comprs as f32 * 10.0));
 
     let webp_bytes: Vec<u8> =
         oxideav_webp::encode_rgba8(rgba.width(), rgba.height(), rgba.as_raw(), &opts)?;
