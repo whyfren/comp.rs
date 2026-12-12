@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::{collections::HashSet, path::PathBuf};
 
 use crate::{
     comp::ResizeOption,
@@ -52,6 +52,7 @@ pub fn selected_file_bulk(
     for file in files {
         selected_files.push(selected_file(&file, out_path, comprs, mode.clone(), resize));
     }
+    resolve_path_conflict(&mut selected_files);
     selected_files
 }
 
@@ -99,5 +100,26 @@ pub fn selected_file(
         mode,
         resize,
     };
+
     selected_file
+}
+
+
+pub fn resolve_path_conflict(files: &mut [SelectedFile]) {
+    let mut used: HashSet<String>  = HashSet::new();
+
+    for file in files.iter_mut() {
+        let mut key = file.out_path.clone().to_string_lossy().to_lowercase();
+        let stem = file.out_path.file_stem().unwrap().to_str().unwrap().to_string();
+        let ext = file.out_path.extension().unwrap().to_str().unwrap().to_string();
+        let mut counter = 1;
+        while used.contains(&key) {
+            let new_name = format!("{}_{}.{}", stem, counter, ext);
+            file.out_path = file.out_path.with_file_name(&new_name);
+            counter += 1;
+
+            key = file.out_path.to_string_lossy().to_lowercase();
+        }
+        used.insert(key);
+    }
 }
