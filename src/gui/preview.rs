@@ -121,6 +121,8 @@ impl CompApp {
                         self.total_before += file.size
                     }
 
+                    comp_rs::select::resolve_path_conflict(&mut self.selected_file);
+
                     self.total_file = self.selected_file.len().clone();
 
                     let (tx, rx) = mpsc::channel();

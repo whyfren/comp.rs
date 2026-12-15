@@ -116,6 +116,20 @@ gh repo fork whyfren/comp.rs --clone
 [MIT](LICENSE.md)
 
 ## AI Declaration
-AI is being used for debugging.
+What AI is being used for :
+- Knowing logic errors that occurs even when the rust compiler didn't show erorr messages.
+- Knowing why GUI visuals not turning out as I expected.
+- Knowing why this line of code is still red, even when I see the right code? (syntax or typo error).
+- Searching syntax for new library in docs.rs
+- Example code for new crates/ libs
+- Review code
+
+AI Tool used:
+- Antigravity Desktop (I've told antigravity to do not touch my code, and only mentor me when i ask)
+- Gemini AI on Google Search
+
+Note:
+
+The code is written by me, although AI is used.
 
 
